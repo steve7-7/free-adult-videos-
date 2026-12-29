@@ -56,6 +56,14 @@ describe("static pages in src/pages", () => {
       expect(new URL(canonical[1]).pathname).toBe(`/${file}`);
     }
   });
+
+  it("uses the shared site design system", () => {
+    for (const file of pageFiles()) {
+      const html = fs.readFileSync(path.join(PAGES_DIR, file), "utf8");
+      expect(html, `${file} missing shared stylesheet`).toContain('<link rel="stylesheet" href="/pages.css">');
+      expect(html, `${file} missing static-page scope`).toContain('<body class="static-page">');
+    }
+  });
 });
 
 describe("catalogue sort pages in src/pages", () => {

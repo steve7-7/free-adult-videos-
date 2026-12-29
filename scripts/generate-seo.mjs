@@ -105,8 +105,9 @@ a.pill{cursor:pointer;transition:border-color .15s ease,color .15s ease}
 a.pill:hover{border-color:var(--accent);color:#fff}
 footer.site{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:12px;display:flex;gap:18px;flex-wrap:wrap}
 </style>
+<link rel="stylesheet" href="/pages.css">
 </head>
-<body>
+<body class="static-page">
 <header class="site">
   <a class="brand" href="/">FREE<span> ADULT VIDEOS</span></a>
   <nav class="crumbs"><a href="/">Discover</a> · <a href="/category/">All categories</a></nav>

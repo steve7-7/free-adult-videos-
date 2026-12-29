@@ -1,0 +1,623 @@
+:root {
+  --page-bg: #101014;
+  --page-panel: #191820;
+  --page-panel-alt: #111225;
+  --page-line: #292832;
+  --page-text: #f4f3f7;
+  --page-muted: #92909c;
+  --page-accent: #ef4b75;
+  --page-radius: 12px;
+}
+
+/* Shared standalone-page foundation. The static-page class is added to
+   standalone HTML templates and generated SEO pages only. */
+.static-page {
+  margin: 0;
+  padding: 0;
+  background: var(--page-bg);
+  color: var(--page-text);
+  font: 400 14px/1.7 'DM Sans', sans-serif;
+}
+
+.static-page * {
+  box-sizing: border-box;
+}
+
+.static-page a {
+  color: #f28aa4;
+  text-decoration: none;
+}
+
+.static-page a:hover {
+  color: #ff9bb5;
+}
+
+.static-page header,
+.static-page main,
+.static-page footer {
+  width: min(1200px, calc(100% - 36px));
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.static-page header {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--page-line);
+}
+
+.static-page .brand {
+  display: inline-flex;
+  align-items: center;
+  color: #fff;
+  font: 700 16px/1 'Space Grotesk', sans-serif;
+  letter-spacing: .04em;
+}
+
+.static-page .brand span {
+  color: #f16a8b;
+}
+
+.static-page nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.static-page nav a {
+  color: var(--page-muted);
+  font-size: 13px;
+}
+
+.static-page main {
+  padding: 42px 0 64px;
+}
+
+.static-page h1 {
+  margin: 10px 0 16px;
+  font: 600 clamp(30px, 5vw, 42px)/1.15 'Space Grotesk', sans-serif;
+  letter-spacing: -.04em;
+}
+
+.static-page h2 {
+  margin: 30px 0 10px;
+  font: 600 22px/1.3 'Space Grotesk', sans-serif;
+  letter-spacing: -.02em;
+}
+
+.static-page h3 {
+  margin: 22px 0 9px;
+  font: 600 16px/1.4 'Space Grotesk', sans-serif;
+}
+
+.static-page p,
+.static-page li {
+  margin: 0 0 14px;
+  color: var(--page-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.static-page li {
+  margin-bottom: 8px;
+}
+
+.static-page .eyebrow {
+  color: #f17896;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.static-page .panel {
+  margin: 18px 0;
+  padding: 20px;
+  border: 1px solid var(--page-line);
+  border-radius: var(--page-radius);
+  background: var(--page-panel);
+}
+
+.static-page .panel h2 {
+  margin-top: 0;
+}
+
+.static-page .panel p:last-child {
+  margin-bottom: 0;
+}
+
+.static-page .notice {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border: 1px solid #513044;
+  border-radius: 10px;
+  background: #241b23;
+  color: #f3c6d2;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.static-page small {
+  color: var(--page-muted);
+  font-size: 12px;
+}
+
+.static-page input,
+.static-page textarea {
+  display: block;
+  width: 100%;
+  margin: 7px 0 15px;
+  padding: 12px;
+  border: 1px solid #35313d;
+  border-radius: 8px;
+  outline: 0;
+  background: #111016;
+  color: var(--page-text);
+  font: 400 14px/1.5 'DM Sans', sans-serif;
+}
+
+.static-page input:focus,
+.static-page textarea:focus {
+  border-color: var(--page-accent);
+}
+
+.static-page button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--page-accent);
+  color: #fff;
+  font: 700 13px/1.4 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.static-page button:hover,
+.static-page button:focus-visible {
+  background: #f16a8b;
+}
+
+.static-page footer {
+  padding: 22px 0 36px;
+  border-top: 1px solid var(--page-line);
+  color: var(--page-muted);
+  font-size: 12px;
+}
+
+/* Standalone catalogue cards use the same card and type scale as the app. */
+.static-page .video-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 25px 17px;
+  margin: 18px 0;
+}
+
+.static-page .video-card {
+  position: relative;
+  min-width: 0;
+  display: block;
+}
+
+.static-page .video-open {
+  display: block;
+  color: inherit;
+}
+
+.static-page .thumb-wrap {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #302d38;
+  border-radius: 8px;
+  background: #24212a;
+}
+
+.static-page .thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .35s;
+}
+
+.static-page .video-card:hover img {
+  transform: scale(1.045);
+}
+
+.static-page .thumb-placeholder {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, #342a35, #1b1920);
+  color: #a494a5;
+}
+
+.static-page .duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #09090dcc;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.static-page .play-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #08070a55;
+  color: #fff;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.static-page .video-card:hover .play-overlay,
+.static-page .video-card:focus-within .play-overlay {
+  opacity: 1;
+}
+
+.static-page .quality-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: #ed527bdc;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.static-page .video-info {
+  padding: 10px 2px;
+}
+
+.static-page .video-info h3 {
+  margin: 0 0 9px;
+  display: -webkit-box;
+  overflow: hidden;
+  color: #e8e5ec;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.static-page .video-meta {
+  display: flex;
+  gap: 14px;
+  color: #8e8996;
+  font-size: 11px;
+}
+
+.static-page .video-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.static-page .video-meta svg {
+  flex-shrink: 0;
+  color: #d16a88;
+}
+
+.static-page .save-btn {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #ffffff35;
+  border-radius: 50%;
+  background: #09090dcc;
+  color: #eee;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.static-page .video-card:hover .save-btn,
+.static-page .save-btn:focus-visible,
+.static-page .save-btn.is-saved {
+  opacity: 1;
+}
+
+.static-page .save-btn.is-saved {
+  border-color: #a84665;
+  color: #ff7898;
+}
+
+.static-page .video-status {
+  grid-column: 1 / -1;
+  color: var(--page-muted);
+}
+
+/* Generated category and watch pages share the same panel/card language. */
+.static-page .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.static-page .card {
+  overflow: hidden;
+  border: 1px solid var(--page-line);
+  border-radius: var(--page-radius);
+  background: var(--page-panel);
+  color: var(--page-text);
+  transition: border-color .2s, transform .2s;
+}
+
+.static-page .card:hover {
+  border-color: #75506a;
+  transform: translateY(-2px);
+}
+
+.static-page .card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  object-fit: cover;
+  background: #0c0b10;
+}
+
+.static-page .card .body {
+  padding: 13px;
+}
+
+.static-page .card h2 {
+  height: auto;
+  min-height: 2.9em;
+  margin: 0 0 8px;
+  display: -webkit-box;
+  overflow: hidden;
+  font: 600 13px/1.45 'DM Sans', sans-serif;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.static-page .card small {
+  display: block;
+  margin-top: 6px;
+  color: var(--page-muted);
+  font-size: 11px;
+}
+
+.static-page .pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--page-line);
+  border-radius: 999px;
+  color: var(--page-muted);
+  font-size: 10px;
+}
+
+.static-page .sub {
+  max-width: 720px;
+  margin-bottom: 22px;
+  color: var(--page-muted);
+  font-size: 14px;
+}
+
+.static-page .cat-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.static-page .cat-index a {
+  padding: 8px 14px;
+  border: 1px solid var(--page-line);
+  border-radius: 999px;
+  color: #e8dce4;
+  font-size: 13px;
+}
+
+.static-page .player-frame {
+  margin: 14px 0;
+  overflow: hidden;
+  border: 1px solid var(--page-line);
+  border-radius: var(--page-radius);
+  background: #050507;
+}
+
+.static-page .meta-row {
+  margin: 10px 0 4px;
+  color: var(--page-muted);
+  font-size: 12px;
+}
+
+.static-page .kw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.static-page .kw a {
+  padding: 7px 9px;
+  border: 1px solid var(--page-line);
+  border-radius: 8px;
+  background: #211e27;
+  color: #c9c3ce;
+  font-size: 11px;
+}
+
+.static-page footer.site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 22px 0 36px;
+  border-top: 1px solid var(--page-line);
+  color: var(--page-muted);
+  font-size: 12px;
+}
+
+/* React views use the same tokens without changing the standalone-page
+   selectors above. The app-shell prefix keeps these rules authoritative. */
+.app-shell .video-info h3,
+.app-shell .marquee-card-body h3 {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app-shell .video-meta,
+.app-shell .marquee-card-meta {
+  font-size: 11px;
+}
+
+.app-shell .section-heading h2,
+.app-shell .related-heading h2 {
+  font: 600 23px/1.3 'Space Grotesk', sans-serif;
+  letter-spacing: -.03em;
+}
+
+.app-shell .detail-page,
+.app-shell .directory-page {
+  font-size: 14px;
+}
+
+.app-shell .player-column h1 {
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+.app-shell .detail-actions,
+.app-shell .detail-panel p,
+.app-shell .side-note p {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.app-shell .detail-panel h3,
+.app-shell .side-note h3 {
+  font-size: 15px;
+}
+
+.app-shell .keyword-list a,
+.app-shell .performer-tags span {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.app-shell .side-note,
+.app-shell .external-link {
+  border-radius: var(--page-radius);
+}
+
+.app-shell .performer-card {
+  min-height: 130px;
+  border: 1px solid var(--page-line);
+  border-radius: var(--page-radius);
+  background: var(--page-panel);
+}
+
+.app-shell .performer-card strong {
+  font-size: 13px;
+}
+
+.app-shell .performer-card small {
+  font-size: 11px;
+}
+
+.app-shell .performer-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+
+.app-shell .pagination {
+  font-size: 12px;
+}
+
+@media (hover: none) {
+  .static-page .save-btn {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1050px) {
+  .static-page .video-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .static-page header,
+  .static-page main,
+  .static-page footer {
+    width: calc(100% - 36px);
+  }
+
+  .static-page main {
+    padding: 30px 0 48px;
+  }
+
+  .static-page h1 {
+    font-size: 30px;
+  }
+
+  .static-page h2 {
+    font-size: 20px;
+  }
+
+  .static-page p,
+  .static-page li,
+  .static-page .sub {
+    font-size: 13px;
+  }
+
+  .static-page .video-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 11px;
+  }
+
+  .static-page .video-info h3 {
+    font-size: 12px;
+  }
+
+  .static-page .video-meta {
+    font-size: 10px;
+  }
+
+  .static-page .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .static-page .card .body {
+    padding: 11px;
+  }
+
+  .static-page .card h2 {
+    font-size: 12px;
+  }
+
+  .app-shell .player-column h1 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .static-page .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .static-page .thumb-wrap img,
+  .static-page .play-overlay,
+  .static-page .save-btn,
+  .static-page .card {
+    transition: none;
+  }
+}
