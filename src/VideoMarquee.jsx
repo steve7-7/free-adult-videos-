@@ -84,8 +84,7 @@ export default function VideoMarquee({
         if (!video || video.id === undefined || video.id === null || seen.has(video.id)) return false;
         seen.add(video.id);
         return true;
-      })
-      .slice(0, 12);
+      });
   }, [videos]);
   const isPaused = userPaused || interacting || reducedMotion;
 
@@ -167,7 +166,7 @@ export default function VideoMarquee({
         className="video-marquee-track"
         role="region"
         aria-roledescription="carousel"
-        aria-label={`${title} carousel`}
+        aria-label={title === "Featured videos" ? "Featured video carousel" : `${title} carousel`}
         tabIndex={0}
       >
         {videoList.map((video) => (
