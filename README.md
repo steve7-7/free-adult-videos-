@@ -26,6 +26,12 @@ npm run build
 npm run preview
 ```
 
+## GitHub Pages deployment
+
+GitHub Pages must use **GitHub Actions** as its build source; it cannot run this Vite project directly from the repository root. In **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**. The included `.github/workflows/pages.yml` installs dependencies, runs the tests, builds `dist/`, and deploys it after changes reach `main`. It can also be started manually from **Actions → Deploy to GitHub Pages → Run workflow**.
+
+The build copies `CNAME` into `dist/`, preserving the custom domain `freevideos.hyper.co.ke`.
+
 ## Static pages
 Standalone pages live in `src/pages/`: the info/legal pages (`about.html`, `contact.html`, `privacy.html`, `report.html`, `terms.html`) plus one page per catalogue sort (`recently-added.html`, `most-popular.html`, `top-rated.html`, `trending-this-week.html`, `trending-this-month.html`, `longest.html`, `shortest.html`). Each sort page loads that sort's videos live from the provider API (24 per page, with a “Load more” button appending further pages in the same sort until the catalogue is exhausted) into a grid of cards mirroring the homepage `VideoCard` (thumbnail with HD/duration badges and hover play overlay, title, views/rating meta, and a save button sharing the app's browser-local saved list) whose cards link to `/watch/<id>/`, and also links into the live catalogue at `/?sort=<value>` (e.g. `trending-this-week.html` → `?sort=top-weekly`). They are wired up in `vite.config.js` (`staticPagesPlugin`):
 
