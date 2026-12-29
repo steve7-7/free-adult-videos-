@@ -5,6 +5,7 @@ import {
   Eye, CalendarDays, Film, BookmarkCheck
 } from "lucide-react";
 import { searchVideos, getCategories, getVideoById, getPerformers } from "./api";
+import CategoryPanel from "./CategoryPanel";
 
 const DEFAULT_SORT = "latest";
 const SORTS = [
@@ -151,8 +152,6 @@ export default function App() {
   const [query,setQuery]=useState(""),[activeQuery,setActiveQuery]=useState("all"),[sort,setSort]=useState(DEFAULT_SORT),[duration,setDuration]=useState("all");
   const [page,setPage]=useState(1),[totalPages,setTotalPages]=useState(1),[totalCount,setTotalCount]=useState(0);
   const [loading,setLoading]=useState(false),[error,setError]=useState(""),[mobileMenu,setMobileMenu]=useState(false);
-  const [categoryTerm,setCategoryTerm]=useState("");
-  const [showAllCategories,setShowAllCategories]=useState(false);
   const requestId = useRef(0);
   // Key renamed with the site (formerly "afterdark-saved"); fall back to the old
   // key so existing visitors keep their saved listings, then re-save under the new one.
@@ -238,12 +237,11 @@ export default function App() {
   }
   async function loadCategories(){setCategoriesError("");try{const data=await getCategories();setCategories(data.categories||[]);if(!data.categories?.length)setCategoriesError("No categories were returned by the catalogue.");}catch(error){setCategoriesError(error.message||"Categories could not be loaded.");}}
   function browseCategory(term){const alreadyHome=window.location.pathname==="/";if(!alreadyHome){window.history.pushState({},"","/");setRoute({page:"home"});}setQuery(term);load({query:term,page:1,pushHistory:alreadyHome});window.scrollTo({top:520,behavior:"smooth"});}
+  function browseAllVideos(){setQuery("");load({query:"all",page:1});document.getElementById("popular")?.scrollIntoView?.({behavior:"smooth",block:"start"});}
   useEffect(()=>{if(!ageOk)return;const params=new URLSearchParams(window.location.search);const term=(params.get("q")||"").trim();const initial=term||"all";const initialPage=Math.max(1,Number(params.get("page"))||1);const initialSort=SORTS.some(([v])=>v===params.get("sort"))?params.get("sort"):DEFAULT_SORT;const initialDuration=["all","short","medium","long"].includes(params.get("duration"))?(params.get("duration")||"all"):"all";setQuery(term);setDuration(initialDuration);load({query:initial,page:initialPage,sort:initialSort,duration:initialDuration});loadCategories();},[ageOk]);
   function submitSearch(e){e.preventDefault();const term=query.trim()||"all";const alreadyHome=window.location.pathname==="/";if(!alreadyHome){window.history.pushState({},"","/");setRoute({page:"home"});}load({query:term,page:1,pushHistory:alreadyHome});}
   function toggleSave(video){setSaved(current=>current.some(v=>v.id===video.id)?current.filter(v=>v.id!==video.id):[video,...current]);}
   const heading=useMemo(()=>activeQuery==="all"?"Explore listings":`Results for “${activeQuery}”`,[activeQuery]);
-  const suggestedCategories=categories.length?categories.filter(cat=>cat.name.toLowerCase().includes(categoryTerm.trim().toLowerCase())):[{id:"suggest-trending",name:"Trending"},{id:"suggest-popular",name:"Popular"},{id:"suggest-new",name:"New releases"},{id:"suggest-rated",name:"Top rated"}].filter(cat=>cat.name.toLowerCase().includes(categoryTerm.trim().toLowerCase()));
-  const visibleCategories=showAllCategories||categoryTerm.trim()?suggestedCategories:suggestedCategories.slice(0,12);
   if(!ageOk)return <AgeGate onAccept={()=>{sessionStorage.setItem("adult-confirmed","yes");setAgeOk(true);}}/>;
   return <div className="app-shell">
     <Header mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} query={query} setQuery={setQuery} submitSearch={submitSearch} savedCount={saved.length}/>
@@ -256,11 +254,13 @@ export default function App() {
         <div className="hero-foot"><span><ShieldCheck size={14}/> 18+ audience</span><span><RefreshCw size={14}/> Live catalogue results</span><a href="#popular">Browse listings ↓</a></div></div>
         <div className="hero-art" aria-hidden="true"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-core"><Play fill="currentColor" size={42}/></div><div className="art-tag tag-one">DISCOVER</div><div className="art-tag tag-two">EXPLORE</div></div>
       </section>
-      <section className="category-section"><div className="section-heading"><div><span className="eyebrow">BROWSE BY TOPIC</span><h2>Popular categories</h2></div><label className="category-search"><Search size={15}/><input value={categoryTerm} onChange={e=>setCategoryTerm(e.target.value)} placeholder="Find a category" aria-label="Find a category"/></label></div>
-        {categoriesError&&<div className="category-load-error" role="status">{categoriesError} <button onClick={loadCategories}>Retry</button> · Showing suggested searches instead.</div>}
-        <div className="category-row">{visibleCategories.map(cat=><button key={cat.id} className={`category-chip ${categories.length?"":"muted-chip"}`} onClick={()=>browseCategory(cat.name)}>{cat.name}</button>)}{visibleCategories.length===0&&<span className="subtle">No matching topics.</span>}</div>
-        {suggestedCategories.length>12&&!categoryTerm.trim()&&<button className="show-categories" onClick={()=>setShowAllCategories(v=>!v)}>{showAllCategories?"Show fewer topics":"Show all topics"}</button>}
-      </section>
+      <CategoryPanel
+        categories={categories}
+        error={categoriesError}
+        onRetry={loadCategories}
+        onBrowse={browseCategory}
+        onBrowseAll={browseAllVideos}
+      />
       <Catalogue videos={videos} savedIds={savedIds} toggleSave={toggleSave} loading={loading} error={error} retry={()=>load()} page={page} totalPages={totalPages} totalCount={totalCount} sort={sort} setSort={s=>load({sort:s,page:1})} duration={duration} setDuration={d=>load({duration:d,page:1})} clearDuration={()=>load({duration:"all",page:1})} heading={heading} onPage={p=>{load({page:p});window.scrollTo({top:520,behavior:"smooth"});}} emptyAction={()=>{setQuery("");load({query:"all",page:1});}}/>
       <section className="safety" id="safety"><div className="safety-icon"><ShieldCheck/></div><div><h3>Adults-only access</h3><p>This interface is intended for adults. Follow applicable local laws, platform terms, and content rights requirements. Do not upload, link to, or promote illegal, non-consensual, or underage material. Report and remove any content that violates the provider's policies.</p></div></section>
     </main>}
