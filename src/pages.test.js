@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Guards the wiring in vite.config.js: every standalone page in src/pages/
+// is served at /<name>.html (and copied to dist/ on build), is linked from
+// the app footer / SEO sitemap, and must canonicalise to its own URL.
+const PAGES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "pages");
+const EXPECTED_PAGES = ["about", "contact", "privacy", "report", "terms"];
+
+// Catalogue sort pages: filename slug, label and ?sort= value must match
+// SORTS in src/App.jsx (the live catalogue these pages link into).
+const SORT_PAGES = [
+  ["recently-added", "Recently added", "latest"],
+  ["most-popular", "Most popular", "most-popular"],
+  ["top-rated", "Top rated", "top-rated"],
+  ["trending-this-week", "Trending this week", "top-weekly"],
+  ["trending-this-month", "Trending this month", "top-monthly"],
+  ["longest", "Longest", "longest"],
+  ["shortest", "Shortest", "shortest"],
+];
+
+function pageFiles() {
+  return fs
+    .readdirSync(PAGES_DIR)
+    .filter((name) => name.endsWith(".html"))
+    .sort();
+}
+
+describe("static pages in src/pages", () => {
+  it("includes the pages linked from the footer and sitemap", () => {
+    const slugs = pageFiles().map((file) => file.replace(/\.html$/, ""));
+    for (const slug of EXPECTED_PAGES) expect(slugs).toContain(slug);
+  });
+
+  it.each(EXPECTED_PAGES.map((slug) => [slug]))(
+    "%s.html is a complete standalone page",
+    (slug) => {
+      const html = fs.readFileSync(path.join(PAGES_DIR, `${slug}.html`), "utf8");
+      expect(html).toContain("<!doctype html>");
+      expect(html).toMatch(/<title>[^<]+Free Adult Videos<\/title>/);
+      // Back to the app, and cross-linked to the other static pages.
+      expect(html).toContain('href="/"');
+      for (const other of EXPECTED_PAGES) {
+        expect(html).toContain(`href="/${other}.html"`);
+      }
+    },
+  );
+
+  it("canonicalises every page to its own /<name>.html URL", () => {
+    for (const file of pageFiles()) {
+      const html = fs.readFileSync(path.join(PAGES_DIR, file), "utf8");
+      const canonical = html.match(/<link rel="canonical" href="([^"]+)">/);
+      expect(canonical, `${file} missing canonical`).toBeTruthy();
+      expect(new URL(canonical[1]).pathname).toBe(`/${file}`);
+    }
+  });
+});
+
+describe("catalogue sort pages in src/pages", () => {
+  it.each(SORT_PAGES)("%s.html links to the live %s catalogue", (slug, label, sort) => {
+    const html = fs.readFileSync(path.join(PAGES_DIR, `${slug}.html`), "utf8");
+    expect(html).toContain("<!doctype html>");
+    expect(html).toContain(`<title>${label} | Free Adult Videos</title>`);
+    expect(html).toContain(`<h1>${label}</h1>`);
+    // Into the SPA catalogue with this sort applied, and back via the brand.
+    expect(html).toContain(`href="/?sort=${sort}"`);
+    expect(html).toContain('href="/"');
+    // Cross-linked to every other sort page.
+    for (const [otherSlug] of SORT_PAGES) {
+      if (otherSlug !== slug) expect(html).toContain(`href="/${otherSlug}.html"`);
+    }
+  });
+
+  it.each(SORT_PAGES)("%s.html makes this sort's videos reachable", (slug, label, sort) => {
+    const html = fs.readFileSync(path.join(PAGES_DIR, `${slug}.html`), "utf8");
+    // Video grid driven by this page's sort value …
+    expect(html).toContain(`<h2 id="videos-heading">${label} videos</h2>`);
+    expect(html).toContain(`id="video-grid" class="video-grid" data-sort="${sort}"`);
+    expect(html).toContain("https://www.eporner.com/api/v2/video/search/?");
+    expect(html).toContain("order: sort");
+    expect(html).toContain('per_page: "24"');
+    // … with each video card linking to its watch page.
+    expect(html).toContain('"/watch/" + video.id + "/"');
+    // Many videos: "Load more" appends further pages of this sort
+    // (deduped by id) until total_pages is exhausted.
+    expect(html).toContain('id="load-more-videos" type="button" hidden>Load more videos</button>');
+    expect(html).toContain("data.total_pages");
+    expect(html).toContain("page: String(page)");
+    expect(html).toContain("currentPage + 1");
+    expect(html).toContain("seenIds");
+  });
+
+  it.each(SORT_PAGES.map(([slug]) => [slug]))(
+    "%s.html cards mirror the homepage VideoCard",
+    (slug) => {
+      const html = fs.readFileSync(path.join(PAGES_DIR, `${slug}.html`), "utf8");
+      // Same structure/classes as VideoCard in src/App.jsx + styles.css:
+      // article > a.video-open > .thumb-wrap (img/placeholder, HD badge,
+      // duration, play overlay) + .video-info (.video-meta eye/star),
+      // plus the save button sharing the app's saved-listings storage.
+      for (const marker of [
+        'className = "video-card"',
+        'className = "video-open"',
+        'className = "thumb-wrap"',
+        'className = "thumb-placeholder"',
+        'className = "quality-badge"',
+        'className = "duration"',
+        'className = "play-overlay"',
+        'className = "video-info"',
+        'className = "video-meta"',
+        'className = "save-btn"',
+        "free-adult-videos-saved",
+      ]) {
+        expect(html).toContain(marker);
+      }
+      // Homepage card CSS (styles.css values) ported into the page.
+      for (const rule of [".thumb-wrap{", ".play-overlay{", ".duration{", ".quality-badge{", ".save-btn{"]) {
+        expect(html).toContain(rule);
+      }
+      expect(html).not.toContain("video-card-body");
+    },
+  );
+});

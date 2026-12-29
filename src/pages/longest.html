@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Browse the Free Adult Videos catalogue sorted by longest: longest listings first, ordered by duration from longest to shortest. 18+ adults only."><meta name="robots" content="index,follow">
+<meta name="theme-color" content="#111016">
+<title>Longest | Free Adult Videos</title>
+<link rel="canonical" href="https://freevideos.hyper.co.ke/longest.html">
+<style>
+:root{color-scheme:dark;--bg:#111016;--panel:#1a1820;--line:#34303a;--text:#f4eff5;--muted:#aaa3b0;--pink:#ee7897}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 Inter,system-ui,sans-serif}
+a{color:#f08aa5}header,main,footer{width:min(900px,calc(100% - 36px));margin:auto}
+header{padding:28px 0;border-bottom:1px solid var(--line)}.brand{font-weight:900;letter-spacing:1px;text-decoration:none;color:#fff}.brand span{color:var(--pink)}
+main{padding:48px 0 70px}h1{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:10px 0 18px;letter-spacing:-1.5px}h2{font-size:20px;margin:32px 0 8px}p,li{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--pink);font-weight:800}.notice{padding:15px 18px;background:#241b23;border:1px solid #513044;border-radius:10px;color:#f3c6d2;margin:25px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}footer{padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}nav a{font-size:13px;text-decoration:none}
+input,textarea{display:block;width:100%;padding:12px;margin:7px 0 15px;background:#100f15;border:1px solid var(--line);border-radius:7px;color:white}button{padding:12px 18px;border:0;border-radius:7px;background:var(--pink);color:#1b1117;font-weight:800}
+small{color:var(--muted)}
+.video-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 17px;margin:18px 0}
+.video-card{position:relative;min-width:0;display:block}
+.video-open{display:block;text-decoration:none;color:inherit}
+.thumb-wrap{position:relative;overflow:hidden;aspect-ratio:16/9;background:#24212a;border-radius:8px;border:1px solid #302e39}
+.thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.video-card:hover img{transform:scale(1.045)}
+.thumb-placeholder{height:100%;background:radial-gradient(circle at center,#342a35,#1b1920);display:grid;place-items:center;color:#a494a5}
+.duration{position:absolute;bottom:8px;right:8px;background:#09090dcc;color:#fff;padding:4px 6px;border-radius:4px;font-size:10px;font-weight:700}
+.play-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08070a55;color:white;opacity:0;transition:opacity .2s}
+.video-card:hover .play-overlay{opacity:1}
+.quality-badge{position:absolute;top:8px;left:8px;background:#ed527bdc;color:white;padding:4px 7px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.04em}
+.video-info{padding:10px 2px}
+.video-info h3{font-size:12px;font-weight:600;line-height:1.45;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#e8e5ec}
+.video-meta{display:flex;gap:14px;color:#8e8996;font-size:10px}
+.video-meta span{display:flex;align-items:center;gap:5px}
+.video-meta svg{color:#d16a88;flex-shrink:0}
+.save-btn{position:absolute;right:9px;top:9px;width:31px;height:31px;border:1px solid #ffffff35;border-radius:50%;background:#09090dcc;color:#eee;display:grid;place-items:center;opacity:0;transition:.2s;cursor:pointer;padding:0}
+.video-card:hover .save-btn,.save-btn:focus-visible{opacity:1}
+.save-btn.is-saved{opacity:1;color:#ff7898;border-color:#a84665}
+.save-btn:focus-visible{outline:2px solid #f28aa4;outline-offset:3px}
+.video-status{color:var(--muted);grid-column:1/-1}
+@media(hover:none){.save-btn{opacity:1}}
+@media(max-width:760px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 11px}.video-info h3{font-size:11px}}
+#load-more-status:empty{display:none}
+#load-more-videos:disabled{opacity:.65;cursor:wait}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">FREE<span> ADULT VIDEOS</span></a><nav><a href="/">Discover</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a></nav>
+</header>
+<main><span class="eyebrow">CATALOGUE SORT</span><h1>Longest</h1>
+<p>Browse the catalogue with its listings sorted by <strong>longest</strong> — longest listings first, ordered by duration from longest to shortest. The videos below load live from the provider's catalogue — select any video to open its listing page.</p>
+<div class="panel"><strong>View Longest listings</strong><p><a href="/?sort=longest">Browse the live catalogue sorted by longest →</a></p><p>Use the catalogue's sort control to switch ordering at any time, and search or filter by duration without leaving the page.</p></div>
+<h2 id="videos-heading">Longest videos</h2>
+<p><small>18+ adults only. Select a video to open its listing page.</small></p>
+<div id="video-grid" class="video-grid" data-sort="longest" aria-labelledby="videos-heading">
+<p id="video-status" class="video-status">Loading videos…</p>
+</div>
+<p id="load-more-status" class="video-status" aria-live="polite"></p>
+<p><button id="load-more-videos" type="button" hidden>Load more videos</button></p>
+<p><a href="/?sort=longest">View all Longest listings in the catalogue →</a></p>
+<noscript><p>JavaScript is needed to load videos on this page. <a href="/?sort=longest">Browse the live catalogue sorted by longest</a> instead.</p></noscript>
+<h2>About this sort</h2><p>Sorting is applied by the upstream provider at request time, so the order reflects the provider's metadata (dates, views, ratings or durations) rather than a ranking made by Free Adult Videos. Listings, thumbnails and ordering may change as the catalogue updates.</p>
+<h2>Other sorts</h2><p><a href="/recently-added.html">Recently added</a> · <a href="/most-popular.html">Most popular</a> · <a href="/top-rated.html">Top rated</a> · <a href="/trending-this-week.html">Trending this week</a> · <a href="/trending-this-month.html">Trending this month</a> · <a href="/shortest.html">Shortest</a></p>
+<div class="notice">18+ adults only. Only access lawful material involving consenting adults. Concerns about a listing? <a href="/report.html">Report content</a>.</div>
+</main>
+<footer>Free Adult Videos · Independent catalogue interface · <a href="/">Return to discover</a>
+</footer>
+<script>
+(function () {
+  var grid = document.getElementById("video-grid");
+  if (!grid) return;
+  // Prerendered cards (if a build ever injects them) are already reachable —
+  // only fetch live videos when the grid is still a placeholder.
+  if (grid.querySelector(".video-card")) return;
+  var sort = grid.dataset.sort;
+  var loadMore = document.getElementById("load-more-videos");
+  var loadMoreStatus = document.getElementById("load-more-status");
+  var currentPage = 1, totalPages = 1, loading = false;
+  var seenIds = new Set();
+
+  // --- Card helpers mirroring the homepage VideoCard (src/App.jsx) ---
+  function compactViews(n) {
+    return Intl.NumberFormat("en", { notation: n >= 10000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(Number(n) || 0);
+  }
+  var ICONS = {
+    play: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    playFilled: '<svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    eye: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>',
+    star: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>',
+    heart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  };
+
+  // Same browser-local saved list as the app (see src/App.jsx toggleSave).
+  function loadSaved() {
+    try { return JSON.parse(localStorage.getItem("free-adult-videos-saved") || localStorage.getItem("afterdark-saved") || "[]"); }
+    catch (e) { return []; }
+  }
+  var saved = loadSaved();
+  function refreshSaveButton(btn, video) {
+    var isSaved = saved.some(function (v) { return v.id === video.id; });
+    var titleText = video.title || "Untitled";
+    btn.classList.toggle("is-saved", isSaved);
+    btn.setAttribute("aria-label", isSaved ? "Remove " + titleText + " from saved listings" : "Save " + titleText);
+    var svg = btn.querySelector("svg");
+    if (svg) svg.setAttribute("fill", isSaved ? "currentColor" : "none");
+  }
+
+  function createCard(video) {
+    var titleText = video.title || "Untitled";
+
+    var card = document.createElement("article");
+    card.className = "video-card";
+
+    var open = document.createElement("a");
+    open.className = "video-open";
+    open.href = "/watch/" + video.id + "/";
+    open.setAttribute("aria-label", "Open details for " + titleText);
+
+    var thumbWrap = document.createElement("div");
+    thumbWrap.className = "thumb-wrap";
+    function placeholder() {
+      var div = document.createElement("div");
+      div.className = "thumb-placeholder";
+      div.innerHTML = ICONS.play;
+      return div;
+    }
+    if (video.default_thumb && video.default_thumb.src) {
+      var img = document.createElement("img");
+      img.src = video.default_thumb.src;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", function () { img.replaceWith(placeholder()); });
+      thumbWrap.appendChild(img);
+    } else {
+      thumbWrap.appendChild(placeholder());
+    }
+    if (video.quality && video.quality.hd) {
+      var badge = document.createElement("span");
+      badge.className = "quality-badge";
+      badge.textContent = Number(video.quality.fps) >= 60 ? "HD · 60 FPS" : "HD";
+      thumbWrap.appendChild(badge);
+    }
+    var duration = document.createElement("span");
+    duration.className = "duration";
+    duration.textContent = video.length_min || "—";
+    thumbWrap.appendChild(duration);
+    var overlay = document.createElement("span");
+    overlay.className = "play-overlay";
+    overlay.innerHTML = ICONS.playFilled;
+    thumbWrap.appendChild(overlay);
+    open.appendChild(thumbWrap);
+
+    var info = document.createElement("div");
+    info.className = "video-info";
+    var title = document.createElement("h3");
+    title.title = titleText;
+    title.textContent = titleText;
+    info.appendChild(title);
+    var meta = document.createElement("div");
+    meta.className = "video-meta";
+    var viewsSpan = document.createElement("span");
+    viewsSpan.innerHTML = ICONS.eye;
+    viewsSpan.appendChild(document.createTextNode(" " + compactViews(video.views) + " views"));
+    meta.appendChild(viewsSpan);
+    var rateSpan = document.createElement("span");
+    rateSpan.innerHTML = ICONS.star;
+    rateSpan.appendChild(document.createTextNode(" " + (video.rate || "—")));
+    meta.appendChild(rateSpan);
+    info.appendChild(meta);
+    open.appendChild(info);
+    card.appendChild(open);
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "save-btn";
+    saveBtn.innerHTML = ICONS.heart;
+    refreshSaveButton(saveBtn, video);
+    saveBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var index = saved.findIndex(function (v) { return v.id === video.id; });
+      if (index >= 0) saved.splice(index, 1); else saved = [video].concat(saved);
+      try { localStorage.setItem("free-adult-videos-saved", JSON.stringify(saved)); } catch (err) {}
+      refreshSaveButton(saveBtn, video);
+    });
+    card.appendChild(saveBtn);
+    return card;
+  }
+
+  function appendVideos(videos) {
+    var added = 0;
+    videos.forEach(function (video) {
+      if (seenIds.has(video.id)) return; // pages can overlap — never duplicate a card
+      seenIds.add(video.id);
+      grid.appendChild(createCard(video));
+      added += 1;
+    });
+    return added;
+  }
+
+  function updateLoadMoreButton() {
+    if (!loadMore) return;
+    if (currentPage < totalPages) {
+      loadMore.hidden = false;
+      loadMore.disabled = false;
+      loadMore.textContent = "Load more videos";
+    } else {
+      loadMore.hidden = true;
+    }
+  }
+
+  function fetchPage(page) {
+    var params = new URLSearchParams({
+      format: "json", query: "all", page: String(page), per_page: "24",
+      order: sort, thumbs: "default", thumbsize: "medium",
+    });
+    return fetch("https://www.eporner.com/api/v2/video/search/?" + params.toString(), {
+      headers: { Accept: "application/json" },
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Catalogue returned HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        totalPages = Math.max(1, Number(data.total_pages) || 1);
+        currentPage = page;
+        var videos = (Array.isArray(data.videos) ? data.videos : []).filter(function (v) {
+          return v && /^[A-Za-z0-9]{11}$/.test(v.id || "");
+        });
+        if (page === 1) grid.textContent = "";
+        if (page === 1 && videos.length === 0) {
+          var empty = document.createElement("p");
+          empty.className = "video-status";
+          empty.textContent = "No videos found for this sort right now.";
+          grid.appendChild(empty);
+          if (loadMore) loadMore.hidden = true;
+          return;
+        }
+        appendVideos(videos);
+        updateLoadMoreButton();
+      });
+  }
+
+  fetchPage(1).catch(function () {
+    grid.textContent = "";
+    var msg = document.createElement("p");
+    msg.className = "video-status";
+    msg.textContent = "Videos could not be loaded here right now. ";
+    var catalogue = document.createElement("a");
+    catalogue.href = "/?sort=" + encodeURIComponent(sort);
+    catalogue.textContent = "Try the live catalogue";
+    msg.appendChild(catalogue);
+    msg.appendChild(document.createTextNode(" · "));
+    var retry = document.createElement("a");
+    retry.href = "";
+    retry.textContent = "Retry";
+    msg.appendChild(retry);
+    grid.appendChild(msg);
+  });
+
+  if (loadMore) {
+    loadMore.addEventListener("click", function () {
+      if (loading || currentPage >= totalPages) return;
+      loading = true;
+      loadMore.disabled = true;
+      loadMore.textContent = "Loading…";
+      if (loadMoreStatus) loadMoreStatus.textContent = "";
+      fetchPage(currentPage + 1)
+        .then(function () { loading = false; updateLoadMoreButton(); })
+        .catch(function () {
+          loading = false;
+          loadMore.disabled = false;
+          loadMore.textContent = "Load more videos";
+          if (loadMoreStatus) loadMoreStatus.textContent = "Could not load more videos. Please try again.";
+        });
+    });
+  }
+})();
+</script>
+</body>
+</html>
