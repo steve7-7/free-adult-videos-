@@ -3,15 +3,16 @@
 //   /category/<slug>/  — top listings per category (unique metadata, JSON-LD ItemList)
 //   /category/         — index hub linking every category
 //   /watch/<id>/       — detail page per unique listing (OG tags, JSON-LD VideoObject)
-// Plus a fresh sitemap.xml (home + static + categories + watch pages) and robots.txt.
+// Plus a fresh sitemap.xml (home + every standalone HTML page + categories + watch pages) and robots.txt.
 // Usage: node scripts/generate-seo.mjs   (runs after `vite build`)
 
-import { mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdir, readdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
+const PAGES_DIR = path.join(ROOT, "src", "pages");
 const BASE = "https://freevideos.hyper.co.ke"; // Site domain (matches CNAME); used for sitemap, canonical and robots.txt URLs.
 const API = "https://www.eporner.com/api/v2";
 
@@ -289,9 +290,13 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
   });
   await writeFile(path.join(catDir, "index.html"), indexHtml);
 
-  // 5) sitemap.xml — static + categories + watch pages
+  // 5) sitemap.xml — home + every standalone HTML page + categories + watch pages
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ["/", "/about.html", "/privacy.html", "/terms.html", "/contact.html", "/report.html", "/category/"];
+  const standalonePages = (await readdir(PAGES_DIR))
+    .filter((file) => file.endsWith(".html"))
+    .sort()
+    .map((file) => `/${file}`);
+  const staticPages = ["/", ...standalonePages, "/category/"];
   const urls = [
     ...staticPages.map((p) => ({ loc: `${BASE}${p}`, priority: p === "/" ? "1.0" : "0.5", freq: "monthly" })),
     ...generated.map((g) => ({ loc: `${BASE}/category/${g.slug}/`, priority: "0.7", freq: "weekly" })),
