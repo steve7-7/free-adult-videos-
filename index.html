@@ -7,13 +7,21 @@
     <meta name="theme-color" content="#111016" />
     <meta name="description" content="Browse a searchable adults-only video catalogue." />
     <meta name="robots" content="index,follow,max-image-preview:large" />
-    <link rel="canonical" href="https://freevideos.hyper.co.ke/" />
+    <meta name="rating" content="adult" />
+    <link rel="canonical" href="https://freevideos.hyper.co.ke/homepage.html" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Free Adult Videos" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Free Adult Videos — Video Discovery" />
     <meta property="og:description" content="Browse a searchable adults-only video catalogue." />
-    <meta property="og:url" content="https://freevideos.hyper.co.ke/" />
+    <meta property="og:url" content="https://freevideos.hyper.co.ke/homepage.html" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free Adult Videos — Video Discovery" />
+    <meta name="twitter:description" content="Browse a searchable adults-only video catalogue." />
     <title>Free Adult Videos — Video Discovery</title>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Free Adult Videos","url":"https://freevideos.hyper.co.ke/homepage.html","description":"Browse a searchable adults-only video catalogue.","inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://freevideos.hyper.co.ke/homepage.html?q={search_term_string}"},"query-input":"required name=search_term_string"}}
+    </script>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55L5ZM7C"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -21,6 +29,18 @@
   gtag('js', new Date());
 </script>
     <link rel="stylesheet" href="/pages.css" />
+    <script>
+      // Send old home URLs to the standalone page, but leave legacy SPA hashes
+      // for the React router (watch, performers and saved must keep working).
+      const homePath = window.location.pathname === "/" || window.location.pathname === "/index.html";
+      const legacySpaHash = /^#\/(video\/|performers|saved)/.test(window.location.hash);
+      if (homePath && !legacySpaHash) {
+        const homeHash = window.location.hash === "" || window.location.hash === "#" || window.location.hash === "#/" || window.location.hash.startsWith("#/?");
+        const search = window.location.hash.startsWith("#/?") ? window.location.hash.slice(2) : window.location.search;
+        const hash = homeHash ? "" : window.location.hash;
+        window.location.replace("/homepage.html" + search + hash);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,1492 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+body.static-page {
+  margin: 0;
+  min-width: 320px;
+  background: #101014;
+  color: #f4f3f7;
+  font-family: 'DM Sans', sans-serif;
+}
+.static-page .react-home-shell {
+  --muted: #92909c;
+  --line: #292832;
+  --accent: #ef4b75;
+  --panel: #191820;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 5.2%;
+  color: #f4f3f7;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+.static-page .react-home-shell, .static-page .react-home-shell * { box-sizing: border-box; }
+
+/* Neutralize generic standalone-page element defaults inside this shell. */
+.static-page .react-home-shell h1,
+.static-page .react-home-shell h2,
+.static-page .react-home-shell h3,
+.static-page .react-home-shell h4,
+.static-page .react-home-shell h5,
+.static-page .react-home-shell h6,
+.static-page .react-home-shell p,
+.static-page .react-home-shell li { margin: revert; }
+.static-page .react-home-shell h1,
+.static-page .react-home-shell h2,
+.static-page .react-home-shell h3,
+.static-page .react-home-shell h4,
+.static-page .react-home-shell h5,
+.static-page .react-home-shell h6 {
+  font-family: inherit;
+  font-size: revert;
+  font-weight: revert;
+  line-height: revert;
+  letter-spacing: normal;
+  color: inherit;
+}
+.static-page .react-home-shell p,
+.static-page .react-home-shell li { color: inherit; font-size: inherit; line-height: inherit; }
+.static-page .react-home-shell input,
+.static-page .react-home-shell textarea,
+.static-page .react-home-shell select {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.static-page .react-home-shell input,
+.static-page .react-home-shell textarea { display: inline-block; width: auto; }
+.static-page .react-home-shell button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.static-page .react-home-shell a { color: inherit; text-decoration: none; }
+.static-page .react-home-shell a:hover { color: inherit; }
+.static-page .react-home-shell nav { margin: 0; gap: 0; flex-wrap: nowrap; }
+.static-page .react-home-shell .notice { padding: 0; border: 0; border-radius: 0; line-height: 1; }
+.static-page .react-home-shell .results-header { margin: 0; padding: 0; border: 0; }
+.static-page .react-home-shell .video-grid { margin: 0; }
+.static-page .react-home-shell .error-panel,
+.static-page .react-home-shell .empty-state { background: transparent; }
+.static-page .react-home-shell .category-rail-row { font: inherit; }
+.static-page .react-home-shell .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.static-page .react-home-shell .icon { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.static-page .react-home-shell .react-home-main { width: auto; margin: 0; padding: 0 0 40px; }
+.static-page .react-home-shell .topbar { width: auto; margin: 0; padding: 0; }
+.static-page .react-home-shell .brand > span:last-child { color: #fff; }
+.static-page .react-home-shell .brand > span:last-child .brand-accent { color: #f16a8b; }
+.static-page .react-home-shell .react-footer { width: auto; margin: 0; padding: 20px 0; }
+
+/* Former React home foundation. */.static-page .react-home-shell a{color:inherit;text-decoration:none}.static-page .react-home-shell button,.static-page .react-home-shell input,.static-page .react-home-shell select{font:inherit}.static-page .react-home-shell button{cursor:pointer}.static-page .react-home-shell{max-width:1600px;margin:auto;padding:0 5.2%}.static-page .react-home-shell .notice{height:34px;display:flex;align-items:center;justify-content:center;gap:8px;color:#c1bdc8;font-size:11px;background:#17161d;margin:0 -5.8%;letter-spacing:.02em}.static-page .react-home-shell .notice svg{color:#73d6a4}.static-page .react-home-shell .notice a{color:#f28aa4;text-decoration:underline}.static-page .react-home-shell .topbar{height:84px;display:flex;align-items:center;gap:42px;border-bottom:1px solid var(--line)}.static-page .react-home-shell .brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-size:16px;font-weight:700;letter-spacing:.04em;line-height:1;white-space:nowrap}.static-page .react-home-shell .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#ff6487,#b72e62);display:grid;place-items:center;font-size:12px;color:white;box-shadow:0 7px 24px #e83d6b38}.static-page .react-home-shell .brand-accent,.static-page .react-home-shell .footer-brand span{color:#f16a8b}.static-page .react-home-shell .brand small{display:block;font:600 8px 'DM Sans';letter-spacing:.22em;color:#85818e;margin-top:5px}.static-page .react-home-shell .nav{display:flex;gap:26px;align-items:center;white-space:nowrap}.static-page .react-home-shell .nav a{font-size:13px;color:#aaa7b2;display:flex;align-items:center;gap:7px}.static-page .react-home-shell .nav a:hover,.static-page .react-home-shell .nav .nav-active{color:#fff}.static-page .react-home-shell .nav-active svg{color:#f16a8b}.static-page .react-home-shell .searchbar{height:43px;display:flex;align-items:center;gap:10px;margin-left:auto;padding:0 7px 0 14px;border:1px solid #33313c;background:#191820;border-radius:9px;width:min(330px,30vw);color:#888}.static-page .react-home-shell .searchbar input,.static-page .react-home-shell .hero-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#fff;font-size:12px}.static-page .react-home-shell .searchbar button,.static-page .react-home-shell .hero-search button{border:0;border-radius:7px;background:#e94c75;color:#fff;font-weight:700;font-size:11px;padding:10px 15px}.static-page .react-home-shell .mobile-menu{display:none;background:none;border:0;color:white}.static-page .react-home-shell .hero{position:relative;overflow:hidden;min-height:360px;margin-top:30px;border:1px solid #302431;border-radius:17px;background:radial-gradient(ellipse at 75% 50%,#482234 0%,#251923 35%,#1a171f 70%);display:flex;align-items:center;padding:48px 6.2%}.static-page .react-home-shell .hero-content{position:relative;z-index:2;max-width:560px}.static-page .react-home-shell .hero-kicker,.static-page .react-home-shell .eyebrow{font-size:10px;letter-spacing:.18em;font-weight:700;color:#f17896}.static-page .react-home-shell .hero-kicker{display:flex;align-items:center;gap:9px}.static-page .react-home-shell .live-dot{width:7px;height:7px;border-radius:50%;background:#ed557c;box-shadow:0 0 12px #ed557c}.static-page .react-home-shell .hero h1{font:700 clamp(38px,5vw,62px)/1.03 'Space Grotesk';letter-spacing:-.055em;margin:18px 0 13px}.static-page .react-home-shell .hero h1 em{font-style:normal;color:#f16a8b}.static-page .react-home-shell .hero-content>p{color:#b9b2bf;font-size:14px;max-width:420px;line-height:1.7}.static-page .react-home-shell .hero-search{height:54px;display:flex;align-items:center;gap:12px;padding:5px 6px 5px 17px;background:#111016;border:1px solid #49404b;border-radius:9px;margin-top:25px;max-width:470px;color:#a9a1ad}.static-page .react-home-shell .hero-search input{font-size:13px}.static-page .react-home-shell .hero-search button{display:flex;align-items:center;gap:7px;padding:12px 18px}.static-page .react-home-shell .hero-foot{display:flex;gap:20px;margin-top:18px;color:#aaa3b0;font-size:10px}.static-page .react-home-shell .hero-foot span{display:flex;align-items:center;gap:6px}.static-page .react-home-shell .hero-foot svg{color:#e87996}.static-page .react-home-shell .hero-art{position:absolute;right:9%;top:50%;transform:translateY(-50%);width:300px;height:280px;display:grid;place-items:center}.static-page .react-home-shell .art-orbit{position:absolute;border:1px solid #c66a873d;border-radius:50%;transform:rotate(-24deg)}.static-page .react-home-shell .orbit-one{width:270px;height:130px}.static-page .react-home-shell .orbit-two{width:220px;height:240px;transform:rotate(45deg)}.static-page .react-home-shell .art-core{width:112px;height:112px;border-radius:35px;display:grid;place-items:center;background:linear-gradient(145deg,#f16a8b,#8e3157);box-shadow:0 20px 70px #e64c795c;color:#fff;transform:rotate(-9deg)}.static-page .react-home-shell .art-tag{position:absolute;font:700 9px 'Space Grotesk';letter-spacing:.2em;color:#eaa0b3;border:1px solid #a45b754f;background:#261b26;padding:8px 12px;border-radius:20px}.static-page .react-home-shell .tag-one{top:29px;right:4px}.static-page .react-home-shell .tag-two{bottom:27px;left:4px}.static-page .react-home-shell .category-section,.static-page .react-home-shell .catalogue{padding-top:45px}.static-page .react-home-shell .section-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:19px}.static-page .react-home-shell .section-heading h2{font:600 23px 'Space Grotesk';letter-spacing:-.03em;margin:7px 0 0}.static-page .react-home-shell .subtle{color:var(--muted);font-size:11px}.static-page .react-home-shell .category-row{display:flex;flex-wrap:wrap;gap:9px}.static-page .react-home-shell .category-chip{padding:10px 14px;background:#191820;border:1px solid #302e39;color:#d2ced8;border-radius:7px;font-size:11px}.static-page .react-home-shell .category-chip span{color:#f16a8b;margin-left:9px}.static-page .react-home-shell .muted-chip{opacity:.7}.static-page .react-home-shell .catalogue{padding-top:52px}.static-page .react-home-shell .catalogue-heading{margin-bottom:22px}.static-page .react-home-shell .catalogue-heading h2{margin-bottom:5px}.static-page .react-home-shell .catalogue-heading p{margin:6px 0 0}.static-page .react-home-shell .sort-control{font-size:11px;color:#aaa5b0;display:flex;align-items:center;gap:9px}.static-page .react-home-shell .sort-control select{background:#1b1922;color:#eee;border:1px solid #35313d;border-radius:7px;padding:10px 30px 10px 11px;font-size:11px;outline:none}.static-page .react-home-shell .video-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 17px}.static-page .react-home-shell .video-card{min-width:0;display:block}.static-page .react-home-shell .thumb-wrap{position:relative;overflow:hidden;aspect-ratio:16/9;background:#24212a;border-radius:8px;border:1px solid #302d38}.static-page .react-home-shell .thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}.static-page .react-home-shell .video-card:hover img{transform:scale(1.045)}.static-page .react-home-shell .duration{position:absolute;bottom:8px;right:8px;background:#09090dcc;color:#fff;padding:4px 6px;border-radius:4px;font-size:10px;font-weight:700}.static-page .react-home-shell .play-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08070a55;color:white;opacity:0;transition:opacity .2s}.static-page .react-home-shell .video-card:hover .play-overlay{opacity:1}.static-page .react-home-shell .thumb-placeholder{height:100%;display:grid;place-items:center;color:#777}.static-page .react-home-shell .video-info{padding:10px 2px}.static-page .react-home-shell .video-info h3{font-size:12px;font-weight:600;line-height:1.45;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#e8e5ec}.static-page .react-home-shell .video-meta{display:flex;gap:14px;color:#8e8996;font-size:10px}.static-page .react-home-shell .video-meta span{display:flex;align-items:center;gap:5px}.static-page .react-home-shell .video-meta svg{color:#d16a88}.static-page .react-home-shell .pagination{display:flex;align-items:center;justify-content:center;gap:22px;padding:34px 0 46px;color:#aaa5b0;font-size:11px}.static-page .react-home-shell .pagination button{display:flex;align-items:center;gap:5px;padding:10px 13px;border:1px solid #35313d;border-radius:7px;background:#191820;color:#eee;font-size:11px}.static-page .react-home-shell .pagination button:disabled{opacity:.35;cursor:not-allowed}.static-page .react-home-shell .pagination b{color:#fff}.static-page .react-home-shell .safety{display:flex;align-items:flex-start;gap:16px;padding:22px;border:1px solid #34303a;background:#17161d;border-radius:11px;margin-bottom:35px}.static-page .react-home-shell .safety-icon{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:#20342c;color:#83d6a7;flex-shrink:0}.static-page .react-home-shell .safety h3{font:600 14px 'Space Grotesk';margin:1px 0 7px}.static-page .react-home-shell .safety p{margin:0;color:#a7a1ad;font-size:11px;line-height:1.7}.static-page .react-home-shell footer{min-height:70px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;color:#77727e;font-size:10px}.static-page .react-home-shell .footer-brand{font:700 13px 'Space Grotesk';color:#eee;letter-spacing:.08em}.static-page .react-home-shell footer div{display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-end}.static-page .react-home-shell footer a:hover{color:white}.static-page .react-home-shell .loading-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 17px}.static-page .react-home-shell .skeleton{min-width:0}.static-page .react-home-shell .skeleton div{aspect-ratio:16/9;background:linear-gradient(90deg,#1c1a22,#292530,#1c1a22);background-size:200% 100%;animation:shimmer 1.3s infinite;border-radius:8px}.static-page .react-home-shell .skeleton span{display:block;height:10px;background:#24212a;border-radius:5px;margin-top:11px;width:85%}.static-page .react-home-shell .skeleton span:last-child{width:45%;margin-top:8px}@keyframes shimmer{to{background-position:-200% 0}}.static-page .react-home-shell .error-panel,.static-page .react-home-shell .empty-state{text-align:center;padding:55px 20px;color:#b8b2bf;border:1px dashed #3a3541;border-radius:10px}.static-page .react-home-shell .error-panel button{background:#e94c75;color:white;border:0;border-radius:7px;padding:9px 15px}.static-page .react-home-shell .empty-state h3{color:white}.static-page .react-home-shell .empty-state p{font-size:12px}.static-page .react-home-shell .primary-btn{border:0;border-radius:8px;padding:12px 18px;background:#ed527b;color:#fff;font-weight:700}.static-page .react-home-shell .gate{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 40%,#38202c,#101014 65%);display:grid;place-items:center;padding:20px}.static-page .react-home-shell .gate-card{max-width:440px;width:100%;text-align:center;padding:44px 35px;border:1px solid #44313c;border-radius:18px;background:#19171f;box-shadow:0 25px 100px #0008}.static-page .react-home-shell .gate-card .brand-mark{margin:0 auto 23px;width:50px;height:50px}.static-page .react-home-shell .gate-card h1{font:700 37px 'Space Grotesk';margin:8px 0}.static-page .react-home-shell .gate-copy{color:#b4adba;font-size:13px;line-height:1.7}.static-page .react-home-shell .gate-actions{display:grid;gap:10px;margin-top:25px}.static-page .react-home-shell .quiet-btn{border:1px solid #3a3540;border-radius:8px;padding:12px;background:transparent;color:#c9c3ce}.static-page .react-home-shell .gate-note{display:flex;justify-content:center;align-items:center;gap:6px;color:#827c89;font-size:10px;line-height:1.5;margin:22px 0 0}.static-page .react-home-shell .gate-note svg{flex-shrink:0;color:#7bd4a0}
+@media(max-width:1050px){.static-page .react-home-shell .topbar{gap:22px}.static-page .react-home-shell .nav{gap:15px}.static-page .react-home-shell .video-grid,.static-page .react-home-shell .loading-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.static-page .react-home-shell .hero-art{right:4%;opacity:.75}}
+@media(max-width:760px){.static-page .react-home-shell{padding:0 18px}.static-page .react-home-shell .notice{margin:0 -18px;font-size:9px}.static-page .react-home-shell .topbar{height:68px;gap:12px}.static-page .react-home-shell .brand{font-size:13px}.static-page .react-home-shell .brand-mark{width:34px;height:34px}.static-page .react-home-shell .nav{display:none;position:absolute;z-index:5;top:102px;left:18px;right:18px;padding:17px;background:#211d27;border:1px solid #3a3340;border-radius:10px;flex-direction:column;align-items:flex-start}.static-page .react-home-shell .nav.open{display:flex}.static-page .react-home-shell .searchbar{width:auto;flex:1;margin-left:auto;height:39px}.static-page .react-home-shell .searchbar button{padding:9px}.static-page .react-home-shell .searchbar input{width:70px}.static-page .react-home-shell .mobile-menu{display:block;padding:6px}.static-page .react-home-shell .hero{min-height:340px;padding:35px 25px;margin-top:20px}.static-page .react-home-shell .hero-art{right:-80px;opacity:.22}.static-page .react-home-shell .hero-content{max-width:100%}.static-page .react-home-shell .hero h1{font-size:44px}.static-page .react-home-shell .hero-content>p{font-size:12px;max-width:320px}.static-page .react-home-shell .hero-search{max-width:100%}.static-page .react-home-shell .hero-foot{gap:12px;flex-wrap:wrap}.static-page .react-home-shell .category-section,.static-page .react-home-shell .catalogue{padding-top:35px}.static-page .react-home-shell .section-heading{align-items:flex-start}.static-page .react-home-shell .section-heading h2{font-size:20px}.static-page .react-home-shell .section-heading>.subtle{display:none}.static-page .react-home-shell .video-grid,.static-page .react-home-shell .loading-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 11px}.static-page .react-home-shell .video-info h3{font-size:11px}.static-page .react-home-shell .catalogue-heading{flex-direction:column;align-items:flex-start}.static-page .react-home-shell .sort-control{width:100%;justify-content:space-between}.static-page .react-home-shell .sort-control select{flex:1;max-width:210px}.static-page .react-home-shell .pagination{gap:12px}.static-page .react-home-shell .pagination button{padding:9px}.static-page .react-home-shell .safety{padding:16px}.static-page .react-home-shell footer{padding:18px 0;flex-wrap:wrap}.static-page .react-home-shell footer>span{order:3;width:100%;line-height:1.5}}
+@media(max-width:390px){.static-page .react-home-shell .searchbar{gap:6px;padding-left:9px}.static-page .react-home-shell .searchbar button{font-size:10px;padding:8px}.static-page .react-home-shell .brand small{font-size:7px}.static-page .react-home-shell .hero h1{font-size:39px}.static-page .react-home-shell .video-grid{gap:15px 9px}.static-page .react-home-shell .video-meta{gap:8px;font-size:9px}}
+.static-page .react-home-shell .video-card{position:relative}.static-page .react-home-shell .video-open{display:block}.static-page .react-home-shell .save-btn{position:absolute;right:9px;top:9px;width:31px;height:31px;border:1px solid #ffffff35;border-radius:50%;background:#09090dcc;color:#eee;display:grid;place-items:center;opacity:0;transition:.2s}.static-page .react-home-shell .video-card:hover .save-btn,.static-page .react-home-shell .save-btn:focus-visible{opacity:1}.static-page .react-home-shell .save-btn.is-saved,.static-page .react-home-shell .detail-actions button.is-saved{opacity:1;color:#ff7898;border-color:#a84665}
+.static-page .react-home-shell .keyword-list a:hover,.static-page .react-home-shell .category-chip:hover{border-color:var(--accent);color:#fff}
+.static-page .react-home-shell .catalogue-controls{display:flex;align-items:center;gap:12px}.static-page .react-home-shell .catalogue-controls .sort-control select{min-width:135px}@media(max-width:760px){.static-page .react-home-shell .catalogue-controls{width:100%;flex-wrap:wrap}.static-page .react-home-shell .catalogue-controls .sort-control{width:100%}.static-page .react-home-shell .catalogue-controls .sort-control select{max-width:none}}
+.static-page .react-home-shell .category-load-error{margin:-7px 0 12px;color:#d5a7b4;font-size:11px}.static-page .react-home-shell .category-load-error button{border:0;background:transparent;color:#f28aa4;text-decoration:underline;padding:0 3px;font:inherit}
+.static-page .react-home-shell .hero{min-height:310px}.static-page .react-home-shell .hero-foot a{color:#f28aa4;text-decoration:underline;text-underline-offset:3px}.static-page .react-home-shell .catalogue-heading{position:sticky;top:0;z-index:4;padding:14px 0;background:#101014ed;backdrop-filter:blur(12px);border-bottom:1px solid #302d38}.static-page .react-home-shell .category-search{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid #35313d;border-radius:7px;background:#191820;color:#aaa5b0}.static-page .react-home-shell .category-search input{width:170px;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:11px}.static-page .react-home-shell .show-categories{margin-top:14px;padding:8px 11px;border:1px solid #35313d;border-radius:7px;background:#191820;color:#e5dfe8;font-size:11px}.static-page .react-home-shell .show-categories:hover{border-color:#e94c75;color:white}.static-page .react-home-shell .category-chip:hover{border-color:#e94c75;color:white}@media(max-width:760px){.static-page .react-home-shell .hero{min-height:320px}.static-page .react-home-shell .catalogue-heading{position:relative;top:auto;padding:0;background:none;backdrop-filter:none;border:0}.static-page .react-home-shell .category-search{width:100%}.static-page .react-home-shell .category-search input{width:100%}}
+.static-page .react-home-shell .video-open:focus-visible,.static-page .react-home-shell .save-btn:focus-visible,.static-page .react-home-shell .category-chip:focus-visible,.static-page .react-home-shell .pagination button:focus-visible{outline:2px solid #f28aa4;outline-offset:3px;border-radius:8px}.static-page .react-home-shell .thumb-placeholder{height:100%;background:radial-gradient(circle at center,#342a35,#1b1920);display:grid;place-items:center;color:#a494a5}.static-page .react-home-shell .quality-badge{position:absolute;top:8px;left:8px;background:#ed527bdc;color:white;padding:4px 7px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.04em}.static-page .react-home-shell .clear-filter{align-self:center;background:transparent;border:0;color:#f28aa4;text-decoration:underline;text-underline-offset:3px;font-size:10px;white-space:nowrap}.static-page .react-home-shell .video-card:focus-within .play-overlay{opacity:1}
+/* Former React category rail, cards and drawer. */
+.static-page .react-home-shell .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.static-page .react-home-shell .category-section {
+  padding-top: 42px;
+}
+
+.static-page .react-home-shell .category-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.static-page .react-home-shell .category-section-heading h2 {
+  margin: 7px 0 6px;
+  font: 600 26px 'Space Grotesk', sans-serif;
+  letter-spacing: -.03em;
+}
+
+.static-page .react-home-shell .category-section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.static-page .react-home-shell .category-browser-trigger {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 15px;
+  border: 1px solid #3a3344;
+  border-radius: 10px;
+  background: #191820;
+  color: #e8e2ec;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: border-color .2s, background .2s, color .2s;
+}
+
+.static-page .react-home-shell .category-browser-trigger:hover,
+.static-page .react-home-shell .category-browser-trigger:focus-visible {
+  border-color: #a45b75;
+  background: #251c28;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-browser-trigger svg:last-child {
+  color: #e87996;
+}
+
+.static-page .react-home-shell .category-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.static-page .react-home-shell .category-label {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.static-page .react-home-shell .category-item {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 5px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #d5d2df;
+  text-align: left;
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+
+.static-page .react-home-shell .category-item:hover,
+.static-page .react-home-shell .category-item:focus-visible {
+  background: #1b1b2c;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-letter {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #27273a;
+  color: #c5c2d1;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.static-page .react-home-shell .category-item-name {
+  min-width: 0;
+  color: #d5d2df;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.static-page .react-home-shell .category-count {
+  min-width: 38px;
+  margin-left: auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #29283a;
+  color: #aaa7b8;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.static-page .react-home-shell .category-card {
+  min-height: 82px;
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #302d3b;
+  border-radius: 12px;
+  background: #191820;
+}
+
+.static-page .react-home-shell .category-card:hover,
+.static-page .react-home-shell .category-card:focus-visible {
+  border-color: #75506a;
+  background: #211c29;
+  transform: translateY(-2px);
+}
+
+.static-page .react-home-shell .category-card .category-label {
+  gap: 12px;
+}
+
+.static-page .react-home-shell .category-card .category-letter {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  border-radius: 11px;
+  background: #2b2638;
+  font-size: 17px;
+}
+
+.static-page .react-home-shell .category-card .category-item-name {
+  font-size: 14px;
+}
+
+.static-page .react-home-shell .category-card .category-count {
+  min-width: 34px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.static-page .react-home-shell .category-section > .category-load-error,
+.static-page .react-home-shell .category-drawer-panel .category-load-error {
+  margin: 0 0 16px;
+  color: #d5a7b4;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.static-page .react-home-shell .category-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-start;
+  background: #05050c99;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.static-page .react-home-shell .category-drawer {
+  width: min(560px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+  border-right: 1px solid #303047;
+  background: #111225;
+  box-shadow: 24px 0 80px #05050d80;
+  color-scheme: dark;
+  animation: category-drawer-in .22s ease-out;
+}
+
+@keyframes category-drawer-in {
+  from { opacity: .5; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.static-page .react-home-shell .category-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.static-page .react-home-shell .category-drawer-header h2 {
+  margin: 6px 0 0;
+  font: 600 28px 'Space Grotesk', sans-serif;
+  letter-spacing: -.03em;
+}
+
+.static-page .react-home-shell .category-drawer-close {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #353047;
+  border-radius: 50%;
+  background: #1b1b2c;
+  color: #d6d2df;
+  transition: border-color .2s, background .2s, color .2s;
+}
+
+.static-page .react-home-shell .category-drawer-close:hover,
+.static-page .react-home-shell .category-drawer-close:focus-visible {
+  border-color: #6a527e;
+  background: #292238;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-drawer-panel {
+  width: 100%;
+}
+
+.static-page .react-home-shell .category-panel-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 23px;
+}
+
+.static-page .react-home-shell .category-drawer-panel .category-search {
+  flex: 1;
+  min-width: 0;
+  height: 58px;
+  padding: 0 18px;
+  border: 1px solid #292a3d;
+  border-radius: 14px;
+  background: #1b1b2c;
+  color: #9290a3;
+}
+
+.static-page .react-home-shell .category-drawer-panel .category-search input {
+  width: 100%;
+  height: 100%;
+  color: #e2dfea;
+  font-size: 16px;
+}
+
+.static-page .react-home-shell .category-drawer-panel .category-search input::placeholder {
+  color: #9290a3;
+  opacity: 1;
+}
+
+.static-page .react-home-shell .category-clear {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #292a3d;
+  border-radius: 50%;
+  background: #1b1b2c;
+  color: #d6d2df;
+  transition: border-color .2s, background .2s, color .2s;
+}
+
+.static-page .react-home-shell .category-clear:hover,
+.static-page .react-home-shell .category-clear:focus-visible {
+  border-color: #5b4b70;
+  background: #252238;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-group-label {
+  margin: 0 0 12px;
+  color: #9291a3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.static-page .react-home-shell .category-feed-label {
+  margin-top: 26px;
+}
+
+.static-page .react-home-shell .category-list {
+  display: grid;
+  gap: 7px;
+}
+
+.static-page .react-home-shell .category-empty {
+  margin: 20px 4px;
+  color: #9290a3;
+  font-size: 14px;
+}
+
+.static-page .react-home-shell .category-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.static-page .react-home-shell .category-action {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1px solid #292a3d;
+  border-radius: 12px;
+  background: #1b1b2c;
+  color: #d5d2df;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color .2s, background .2s, color .2s;
+}
+
+.static-page .react-home-shell .category-action-primary {
+  border-color: #4b3b60;
+  background: #211a35;
+  color: #e2d9ef;
+}
+
+.static-page .react-home-shell .category-action-wide {
+  grid-column: 1 / -1;
+}
+
+.static-page .react-home-shell .category-action svg {
+  flex-shrink: 0;
+  color: #aaa2bd;
+}
+
+.static-page .react-home-shell .category-action:hover,
+.static-page .react-home-shell .category-action:focus-visible {
+  border-color: #6a527e;
+  background: #292238;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-item:focus-visible,
+.static-page .react-home-shell .category-clear:focus-visible,
+.static-page .react-home-shell .category-action:focus-visible,
+.static-page .react-home-shell .category-browser-trigger:focus-visible,
+.static-page .react-home-shell .category-drawer-close:focus-visible {
+  outline: 2px solid #b69bd4;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1050px) {
+  .static-page .react-home-shell .category-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .static-page .react-home-shell .category-section {
+    padding-top: 30px;
+  }
+
+  .static-page .react-home-shell .category-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .static-page .react-home-shell .category-section-heading h2 {
+    font-size: 23px;
+  }
+
+  .static-page .react-home-shell .category-browser-trigger {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .static-page .react-home-shell .category-card-grid {
+    gap: 9px;
+  }
+
+  .static-page .react-home-shell .category-card {
+    min-height: 74px;
+    padding: 11px;
+  }
+
+  .static-page .react-home-shell .category-card .category-letter {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    font-size: 16px;
+  }
+
+  .static-page .react-home-shell .category-card .category-item-name {
+    font-size: 13px;
+  }
+
+  .static-page .react-home-shell .category-drawer {
+    width: 100%;
+    padding: 16px;
+    border-right: 0;
+  }
+
+  .static-page .react-home-shell .category-drawer-header {
+    margin-bottom: 19px;
+  }
+
+  .static-page .react-home-shell .category-drawer-header h2 {
+    font-size: 24px;
+  }
+
+  .static-page .react-home-shell .category-panel-search {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .static-page .react-home-shell .category-drawer-panel .category-search {
+    height: 54px;
+    padding: 0 14px;
+    border-radius: 13px;
+  }
+
+  .static-page .react-home-shell .category-drawer-panel .category-search input {
+    font-size: 15px;
+  }
+
+  .static-page .react-home-shell .category-clear {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+  }
+
+  .static-page .react-home-shell .category-item {
+    min-height: 54px;
+    gap: 12px;
+  }
+
+  .static-page .react-home-shell .category-letter {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-radius: 12px;
+    font-size: 18px;
+  }
+
+  .static-page .react-home-shell .category-item-name {
+    font-size: 16px;
+  }
+
+  .static-page .react-home-shell .category-card {
+    gap: 9px;
+  }
+
+  .static-page .react-home-shell .category-card .category-letter {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .static-page .react-home-shell .category-card .category-item-name {
+    font-size: 13px;
+  }
+
+  .static-page .react-home-shell .category-actions {
+    gap: 9px;
+  }
+
+  .static-page .react-home-shell .category-action {
+    min-height: 54px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 520px) {
+  .static-page .react-home-shell .category-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .static-page .react-home-shell .category-card {
+    min-height: 68px;
+  }
+}
+
+@media (max-width: 390px) {
+  .static-page .react-home-shell .category-drawer {
+    padding: 12px;
+  }
+
+  .static-page .react-home-shell .category-drawer-panel .category-search {
+    padding: 0 12px;
+  }
+
+  .static-page .react-home-shell .category-drawer-panel .category-search input {
+    font-size: 14px;
+  }
+
+  .static-page .react-home-shell .category-clear {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+
+  .static-page .react-home-shell .category-action {
+    padding: 0 11px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .static-page .react-home-shell .category-drawer {
+    animation: none;
+  }
+
+  .static-page .react-home-shell .category-item,
+  .static-page .react-home-shell .category-browser-trigger,
+  .static-page .react-home-shell .category-action,
+  .static-page .react-home-shell .category-clear,
+  .static-page .react-home-shell .category-drawer-close {
+    transition: none;
+  }
+}
+
+/* Reusable category rail. Desktop uses a narrow sidebar beside featured
+   category cards; the mobile drawer keeps the rail in a width-capped panel. */
+.static-page .react-home-shell .category-panel-layout {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.static-page .react-home-shell .category-rail-desktop {
+  width: 208px;
+  flex: 0 0 208px;
+}
+
+.static-page .react-home-shell .category-rail-content {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Earlier card panel, displayed beside the current category rail. */
+.static-page .react-home-shell .category-card-panel {
+  min-width: 0;
+}
+
+.static-page .react-home-shell .category-card-panel-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.static-page .react-home-shell .category-card-panel-heading h3 {
+  margin: 5px 0 0;
+  color: #e8e2ec;
+  font: 600 18px 'Space Grotesk', sans-serif;
+  letter-spacing: -.02em;
+}
+
+.static-page .react-home-shell .category-card-panel-all {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid #353047;
+  border-radius: 9px;
+  background: #191820;
+  color: #d6d2df;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.static-page .react-home-shell .category-card-panel-all:hover,
+.static-page .react-home-shell .category-card-panel-all:focus-visible {
+  border-color: #a45b75;
+  background: #251c28;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-card-panel-all svg {
+  color: #e87996;
+}
+
+.static-page .react-home-shell .category-rail {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid #292a3d;
+  border-radius: 14px;
+  background: #111225;
+}
+
+.static-page .react-home-shell .category-rail-heading h2 {
+  margin: 0;
+  color: #e8e2ec;
+  font: 700 12px 'Space Grotesk', sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.static-page .react-home-shell .category-rail-heading p {
+  margin: 4px 0 0;
+  color: #9290a3;
+  font-size: 11px;
+}
+
+.static-page .react-home-shell .category-rail-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.static-page .react-home-shell .category-rail-search-field {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.static-page .react-home-shell .category-rail-search-field > svg {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: #9290a3;
+  pointer-events: none;
+}
+
+.static-page .react-home-shell .category-rail-search-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 38px;
+  border: 1px solid #292a3d;
+  border-radius: 10px;
+  outline: 0;
+  background: #1b1b2c;
+  color: #e2dfea;
+  font-size: 13px;
+}
+
+.static-page .react-home-shell .category-rail-search-field input:focus {
+  border-color: #a45b75;
+}
+
+.static-page .react-home-shell .category-rail-search-field input::placeholder {
+  color: #9290a3;
+  opacity: 1;
+}
+
+.static-page .react-home-shell .category-rail-search-field button {
+  position: absolute;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #9290a3;
+}
+
+.static-page .react-home-shell .category-rail-search-field button:hover,
+.static-page .react-home-shell .category-rail-search-field button:focus-visible {
+  background: #292a3d;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-rail-search-field button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.static-page .react-home-shell .category-rail-list {
+  min-height: 0;
+  display: block;
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.static-page .react-home-shell .category-rail-list .category-rail-row {
+  margin-bottom: 4px;
+}
+
+.static-page .react-home-shell .category-rail-row {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #aaa7b8;
+  text-align: left;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.static-page .react-home-shell .category-rail-row:hover,
+.static-page .react-home-shell .category-rail-row:focus-visible {
+  background: #1b1b2c;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-rail-row.is-selected {
+  border-color: #6d3d68;
+  background: linear-gradient(135deg, #6d2c64, #343562);
+  color: #fff;
+  box-shadow: 0 8px 22px #05050c40;
+}
+
+.static-page .react-home-shell .category-rail-row .category-label {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.static-page .react-home-shell .category-rail-row .category-letter {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 8px;
+  background: #29283a;
+  color: #c5c2d1;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.static-page .react-home-shell .category-rail-row .category-item-name {
+  min-width: 0;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+.static-page .react-home-shell .category-rail-row.is-selected .category-letter {
+  background: #ffffff24;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-rail-count {
+  min-width: 30px;
+  margin-left: auto;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #29283a;
+  color: #aaa7b8;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.static-page .react-home-shell .category-rail-row.is-selected .category-rail-count {
+  background: #0003;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-rail-loading {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  margin-left: auto;
+  color: #e87996;
+  animation: category-rail-spin 1s linear infinite;
+}
+
+@keyframes category-rail-spin {
+  to { transform: rotate(360deg); }
+}
+
+.static-page .react-home-shell .category-rail-all {
+  grid-column: 1 / -1;
+}
+
+.static-page .react-home-shell .category-rail-all-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #29283a;
+  color: #c5c2d1;
+}
+
+.static-page .react-home-shell .category-rail-all-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.static-page .react-home-shell .category-rail-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.static-page .react-home-shell .category-rail-group-label {
+  grid-column: 1 / -1;
+  margin: 10px 4px 2px;
+  color: #9291a3;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.static-page .react-home-shell .category-rail-empty {
+  grid-column: 1 / -1;
+  margin: 10px 4px;
+  color: #9290a3;
+  font-size: 12px;
+}
+
+.static-page .react-home-shell .category-rail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.static-page .react-home-shell .category-rail-action {
+  min-height: 42px;
+  flex: 1 1 150px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.static-page .react-home-shell .category-rail-action svg {
+  width: 14px;
+  height: 14px;
+}
+
+.static-page .react-home-shell .category-rail-action-wide {
+  flex-basis: 100%;
+}
+
+.static-page .react-home-shell .category-rail-action-primary {
+  border-color: #4b3b60;
+  background: #211a35;
+  color: #e2d9ef;
+}
+
+.static-page .react-home-shell .category-mobile {
+  display: none;
+}
+
+.static-page .react-home-shell .category-mobile-trigger {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 13px;
+  border: 1px solid #3a3344;
+  border-radius: 10px;
+  background: #191820;
+  color: #e8e2ec;
+}
+
+.static-page .react-home-shell .category-mobile-trigger > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.static-page .react-home-shell .category-mobile-trigger svg {
+  width: 16px;
+  height: 16px;
+}
+
+.static-page .react-home-shell .category-mobile-trigger > span:last-child {
+  color: #9290a3;
+  font-size: 11px;
+}
+
+.static-page .react-home-shell .category-shortcuts {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.static-page .react-home-shell .category-shortcuts button {
+  min-height: 38px;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 1px solid #292a3d;
+  border-radius: 999px;
+  background: #1b1b2c;
+  color: #aaa7b8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.static-page .react-home-shell .category-shortcuts button.is-selected {
+  border-color: #a45b75;
+  background: #4a263d;
+  color: #fff;
+}
+
+.static-page .react-home-shell .category-rail-drawer {
+  width: min(320px, 88vw);
+  padding: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.static-page .react-home-shell .category-rail-drawer .category-drawer-header {
+  flex: 0 0 auto;
+  margin-bottom: 14px;
+}
+
+.static-page .react-home-shell .category-rail-panel {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.static-page .react-home-shell .category-rail-panel .category-rail {
+  min-height: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.static-page .react-home-shell .category-rail-panel .category-rail-list {
+  flex: 1;
+  display: block;
+  max-height: none;
+  overflow-y: auto;
+}
+
+.static-page .react-home-shell .category-rail-panel .category-rail-row {
+  margin-bottom: 4px;
+}
+
+.static-page .react-home-shell .category-rail-panel .category-rail-group-label {
+  margin-top: 14px;
+}
+
+.static-page .react-home-shell .category-rail-panel .category-rail-actions {
+  flex: 0 0 auto;
+}
+
+.static-page .react-home-shell .category-rail-panel .category-load-error {
+  margin: 0 0 12px;
+}
+
+.static-page .react-home-shell .category-rail-row:focus-visible,
+.static-page .react-home-shell .category-mobile-trigger:focus-visible,
+.static-page .react-home-shell .category-shortcuts button:focus-visible,
+.static-page .react-home-shell .category-rail-search-field button:focus-visible {
+  outline: 2px solid #b69bd4;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .static-page .react-home-shell .category-heading-trigger,
+  .static-page .react-home-shell .category-rail-desktop {
+    display: none;
+  }
+
+  .static-page .react-home-shell .category-mobile {
+    display: block;
+  }
+
+  .static-page .react-home-shell .category-rail-drawer {
+    width: min(320px, 88vw);
+  }
+
+  .static-page .react-home-shell .category-rail-content {
+    display: none;
+  }
+
+  .static-page .react-home-shell .category-panel-layout {
+    display: block;
+  }
+}
+
+@media (max-width: 520px) {
+  .static-page .react-home-shell .category-rail-action {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .static-page .react-home-shell .category-rail-row,
+  .static-page .react-home-shell .category-rail-search-field button,
+  .static-page .react-home-shell .category-mobile-trigger,
+  .static-page .react-home-shell .category-shortcuts button {
+    transition: none;
+  }
+
+  .static-page .react-home-shell .category-rail-loading {
+    animation: none;
+  }
+}
+
+/* Shared React carousel design. */
+/* Shared by the React app and standalone HTML through pages.css. */
+.static-page .react-home-shell .video-marquee {
+  padding-top: 42px;
+}
+
+.static-page .react-home-shell .video-marquee[hidden] {
+  display: none;
+}
+
+.static-page .react-home-shell .video-marquee .video-marquee-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.static-page .react-home-shell .video-marquee .video-marquee-heading h2 {
+  margin: 7px 0 0;
+  font: 600 24px/1.3 'Space Grotesk', sans-serif;
+  letter-spacing: -.03em;
+}
+
+.static-page .react-home-shell .video-marquee .video-marquee-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.static-page .react-home-shell .video-marquee .video-marquee-controls button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #35313d;
+  border-radius: 50%;
+  background: #191820;
+  color: #d8d2df;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, color .2s;
+}
+
+.static-page .react-home-shell .video-marquee .video-marquee-controls button:hover,
+.static-page .react-home-shell .video-marquee .video-marquee-controls button:focus-visible {
+  border-color: #a45b75;
+  background: #2a1d29;
+  color: #fff;
+}
+
+.static-page .react-home-shell .video-marquee .video-marquee-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #51405f #15141c;
+  padding: 3px 2px 14px;
+}
+
+.static-page .react-home-shell .video-marquee .video-marquee-track:focus-visible {
+  outline: 2px solid #b69bd4;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card {
+  min-width: 0;
+  flex: 0 0 260px;
+  scroll-snap-align: start;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card-link {
+  display: block;
+  overflow: hidden;
+  border: 1px solid #302d3b;
+  border-radius: 12px;
+  background: #191820;
+  color: #f4f3f7;
+  text-decoration: none;
+  transition: border-color .2s, transform .2s;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card-link:hover,
+.static-page .react-home-shell .video-marquee .marquee-card-link:focus-visible {
+  border-color: #75506a;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card-link:focus-visible {
+  outline: 2px solid #b69bd4;
+  outline-offset: 3px;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-thumb {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #24212a;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .35s;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card-link:hover .marquee-thumb img {
+  transform: scale(1.045);
+}
+
+.static-page .react-home-shell .video-marquee .marquee-thumb-placeholder {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, #342a35, #1b1920);
+  color: #a494a5;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-thumb .duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #09090dcc;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-thumb .quality-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: #ed527bdc;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #08070a66;
+  color: #fff;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card-link:hover .marquee-play,
+.static-page .react-home-shell .video-marquee .marquee-card-link:focus-visible .marquee-play {
+  opacity: 1;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card-body {
+  padding: 13px;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card-body h3 {
+  min-height: 36px;
+  margin: 0 0 10px;
+  display: -webkit-box;
+  overflow: hidden;
+  color: #e8e5ec;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-category-label {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-category-label .category-letter {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #27273a;
+  color: #c5c2d1;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-category-label .category-item-name {
+  min-width: 0;
+  color: #d5d2df;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.static-page .react-home-shell .video-marquee .marquee-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #8e8996;
+  font-size: 10px;
+}
+
+@media (max-width: 760px) {
+  .static-page .react-home-shell .video-marquee {
+    padding-top: 30px;
+  }
+
+  .static-page .react-home-shell .video-marquee .video-marquee-heading {
+    align-items: flex-start;
+  }
+
+  .static-page .react-home-shell .video-marquee .video-marquee-heading h2 {
+    font-size: 21px;
+  }
+
+  .static-page .react-home-shell .video-marquee .marquee-card {
+    flex-basis: 220px;
+  }
+
+  .static-page .react-home-shell .video-marquee .video-marquee-track {
+    gap: 11px;
+  }
+}
+
+@media (max-width: 390px) {
+  .static-page .react-home-shell .video-marquee .marquee-card {
+    flex-basis: 205px;
+  }
+
+  .static-page .react-home-shell .video-marquee .video-marquee-controls {
+    gap: 6px;
+  }
+
+  .static-page .react-home-shell .video-marquee .video-marquee-controls button {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .static-page .react-home-shell .video-marquee .marquee-card-link,
+  .static-page .react-home-shell .video-marquee .marquee-thumb img,
+  .static-page .react-home-shell .video-marquee .marquee-play,
+  .static-page .react-home-shell .video-marquee .video-marquee-controls button {
+    transition: none;
+  }
+
+  .static-page .react-home-shell .video-marquee .video-marquee-track {
+    scroll-behavior: auto;
+  }
+}
+
+
+/* Standalone-only hooks: real links, drawer results and asynchronous states. */
+.static-page .react-home-shell .age-notice { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 18px 0 0; padding: 10px 13px; border: 1px solid #513044; border-radius: 8px; background: #241b23; color: #f3c6d2; font-size: 11px; }
+.static-page .react-home-shell .age-notice button { padding: 5px 10px; border: 1px solid #a45b75; border-radius: 6px; background: transparent; color: #f3c6d2; font-size: 10px; }
+.static-page .react-home-shell .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 13px; border: 1px solid #35313d; border-radius: 8px; background: #191820; color: #e2dce8; font-size: 11px; }
+.static-page .react-home-shell .secondary-button:hover, .static-page .react-home-shell .secondary-button:focus-visible { border-color: #a45b75; background: #251c28; color: #fff; }
+.static-page .react-home-shell .category-status, .static-page .react-home-shell .share-status { min-height: 0; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+.static-page .react-home-shell .category-status:empty, .static-page .react-home-shell .share-status:empty { display: none; }
+.static-page .react-home-shell .category-card.is-active, .static-page .react-home-shell .category-picker-chip.is-active { border-color: #a45b75; background: #211c29; color: #fff; }
+.static-page .react-home-shell .category-picker-grid { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 0; }
+.static-page .react-home-shell .category-picker-chip { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 9px; justify-content: flex-start; padding: 7px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #aaa7b8; text-align: left; overflow-wrap: normal; }
+.static-page .react-home-shell .category-picker-chip:hover, .static-page .react-home-shell .category-picker-chip:focus-visible { border-color: #6d3d68; background: #1b1b2c; color: #fff; }
+.static-page .react-home-shell .category-picker-chip:focus-visible { outline: 2px solid #b69bd4; outline-offset: 2px; }
+.static-page .react-home-shell .category-picker-chip .category-label { gap: 9px; }
+.static-page .react-home-shell .category-picker-chip .category-letter { width: 30px; height: 30px; flex-basis: 30px; border-radius: 8px; font-size: 13px; }
+.static-page .react-home-shell .category-picker-chip .category-item-name { color: inherit; font-size: 13px; }
+.static-page .react-home-shell .category-picker-count, .static-page .react-home-shell .category-count { min-width: 34px; margin-left: auto; padding: 4px 8px; border-radius: 999px; background: #29283a; color: #aaa7b8; font-size: 11px; text-align: center; white-space: nowrap; }
+.static-page .react-home-shell .category-picker-footer { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 20px; padding-top: 15px; border-top: 1px solid #292a3d; }
+.static-page .react-home-shell .category-picker-footer a { color: #f28aa4; font-size: 11px; }
+.static-page .react-home-shell .category-empty { margin: 20px 4px; color: #9290a3; font-size: 13px; }
+.static-page .react-home-shell .category-shortcuts a { min-height: 38px; flex: 0 0 auto; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid #292a3d; border-radius: 999px; background: #1b1b2c; color: #aaa7b8; font-size: 11px; font-weight: 700; }
+.static-page .react-home-shell .category-shortcuts a.is-active, .static-page .react-home-shell .category-shortcuts a.is-selected { border-color: #a45b75; background: #4a263d; color: #fff; }
+.static-page .react-home-shell .category-rail-row.is-active { border-color: #6d3d68; background: linear-gradient(135deg, #6d2c64, #343562); color: #fff; }
+.static-page .react-home-shell .category-rail-row.is-active .category-letter { background: #ffffff24; color: #fff; }
+.static-page .react-home-shell .results-header #results-description { max-width: 690px; font-size: 12px; }
+.static-page .react-home-shell .results-count { margin: 6px 0 0; color: #cbd5e1; font-size: 11px; }
+.static-page .react-home-shell .share-status { color: #f28aa4; text-align: left; }
+.static-page .react-home-shell .home-video-grid { margin-top: 22px; }
+.static-page .react-home-shell .video-status, .static-page .react-home-shell .noscript-note { grid-column: 1 / -1; padding: 22px; border: 1px dashed #3a3541; border-radius: 10px; text-align: center; }
+.static-page .react-home-shell .noscript-note { margin-top: 18px; }
+.static-page .react-home-shell .refresh-status { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: #f28aa4; font-size: 11px; }
+.static-page .react-home-shell .page-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 13px; border: 1px solid #35313d; border-radius: 7px; background: #191820; color: #eee; font-size: 11px; font-weight: 700; }
+.static-page .react-home-shell .page-link:hover, .static-page .react-home-shell .page-link:focus-visible { border-color: #a45b75; color: #fff; }
+.static-page .react-home-shell .page-link-primary { border-color: #a45b75; background: #351d2a; }
+.static-page .react-home-shell .page-link[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+.static-page .react-home-shell .page-status { margin: 0; color: #cbd5e1; font-size: 11px; white-space: nowrap; }
+.static-page .react-home-shell .external-note { margin: 32px 0 0; padding-top: 18px; border-top: 1px solid #302d38; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.static-page .react-home-shell .external-note a { color: #f28aa4; }
+.static-page .react-home-shell .error-panel { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 24px; border: 1px dashed #3a3541; background: transparent; text-align: left; }
+.static-page .react-home-shell .error-panel button { color: #fff; }
+.static-page .react-home-shell .error-panel p { margin: 0; color: #b8b2bf; }
+.static-page .react-home-shell .error-panel #homepage-error-note { margin-top: 5px; color: #92909c; font-size: 11px; }
+.static-page .react-home-shell .empty-state { padding: 45px 20px; background: transparent; }
+.static-page .react-home-shell .empty-icon { width: 45px; height: 45px; display: grid; place-items: center; margin: 0 auto 13px; border-radius: 12px; background: #24212a; color: #aaa3b0; }
+.static-page .react-home-shell .empty-state p { max-width: 500px; margin: 0 auto 17px; }
+.static-page .react-home-shell .spin { animation: homepage-spin 1s linear infinite; }
+@keyframes homepage-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 760px) {
+  .static-page .react-home-shell .react-footer { padding: 18px 0; }
+  .static-page .react-home-shell .age-notice { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .static-page .react-home-shell .results-header { flex-direction: column; align-items: flex-start; }
+  .static-page .react-home-shell .category-picker-footer { gap: 9px 13px; }
+  .static-page .react-home-shell .error-panel { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .static-page .react-home-shell .spin { animation: none; }
+}

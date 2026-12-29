@@ -1,42 +1,92 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Search, Play, Flame, Clock3, Star, ChevronLeft, ChevronRight,
-  Menu, X, ShieldCheck, RefreshCw, ArrowLeft, Heart, Users, ExternalLink,
-  Eye, CalendarDays, Film, BookmarkCheck
+  Menu, X, ShieldCheck, ArrowLeft, Heart, Users, ExternalLink,
+  Eye, CalendarDays, Film, BookmarkCheck, LayoutGrid
 } from "lucide-react";
-import { searchVideos, getCategories, getVideoById, getPerformers } from "./api";
-import CategoryPanel from "./CategoryPanel";
+import { searchVideos, getVideoById, getPerformers } from "./api";
 import VideoMarquee from "./VideoMarquee";
 
-const DEFAULT_SORT = "latest";
-const SORTS = [
-  ["latest", "Recently added"], ["most-popular", "Most popular"],
-  ["top-rated", "Top rated"], ["top-weekly", "Trending this week"],
-  ["top-monthly", "Trending this month"], ["longest", "Longest"], ["shortest", "Shortest"],
-];
 const compact = (n = 0) => Intl.NumberFormat("en", { notation: n >= 10000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(Number(n) || 0);
+
+const SITE_BASE = "https://freevideos.hyper.co.ke";
+const SITE_NAME = "Free Adult Videos";
+const HOME_PATH = "/homepage.html";
+const PERFORMERS_PATH = "/performers.html";
+const PERFORMERS_URL = `${SITE_BASE}${PERFORMERS_PATH}`;
+
+function isHomePath(pathname) {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return normalized === "/" || normalized === "/index.html" || normalized === "/homepage" || normalized === HOME_PATH;
+}
+
+function isPerformersPath(pathname) {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return normalized === "/performers" || normalized === PERFORMERS_PATH;
+}
+
+// Route-level document metadata. Crawlers read the prerendered HTML (see
+// scripts/generate-seo.mjs); this keeps the client-rendered routes consistent
+// for anything that executes the SPA, and marks the personal /saved page noindex.
+function applySeo({ title, canonical = null, robots = "index,follow,max-image-preview:large" }) {
+  if (typeof document === "undefined") return;
+  document.title = title;
+  let canonicalEl = document.querySelector('link[rel="canonical"]');
+  if (canonical) {
+    if (!canonicalEl) {
+      canonicalEl = document.createElement("link");
+      canonicalEl.rel = "canonical";
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.href = canonical;
+  } else {
+    canonicalEl?.remove();
+  }
+  let robotsEl = document.querySelector('meta[name="robots"]');
+  if (!robotsEl) {
+    robotsEl = document.createElement("meta");
+    robotsEl.name = "robots";
+    document.head.appendChild(robotsEl);
+  }
+  robotsEl.content = robots;
+}
 
 const SPA_PATH = /^\/watch\/[A-Za-z0-9]{11}\/?$/;
 function isSpaPath(pathname) {
-  return pathname === "/" || pathname === "/performers" || pathname === "/saved" || SPA_PATH.test(pathname);
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  // Deliberately exclude home links: /homepage.html is a standalone vanilla-JS
+  // page, so even links from watch/saved/performers must load that document.
+  return isPerformersPath(pathname) || normalized === "/saved" || SPA_PATH.test(pathname);
 }
 function routeFromPath() {
-  const path = window.location.pathname || "/";
+  // Resolve a legacy hash before considering the path that contains it. This
+  // keeps /#/performers and /index.html#/video/<id> working after the home
+  // implementation has been removed.
+  const legacy = legacyHashTarget();
+  if (legacy === HOME_PATH) return { page: "redirect-home" };
+  const path = legacy ? legacy.split(/[?#]/)[0] : (window.location.pathname || "/");
   const detail = path.match(/^\/watch\/([A-Za-z0-9]{11})\/?$/);
   if (detail) return { page: "video", id: detail[1] };
-  if (path.startsWith("/performers")) return { page: "performers" };
-  if (path.startsWith("/saved")) return { page: "saved" };
-  return { page: "home" };
+  const normalized = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  if (isPerformersPath(path)) return { page: "performers" };
+  if (normalized === "/saved") return { page: "saved" };
+  if (isHomePath(path)) return { page: "redirect-home" };
+  return { page: "not-found" };
 }
 // Legacy hash links (#/video/<id>) -> real paths
 function legacyHashTarget() {
   const hash = window.location.hash || "";
   const detail = hash.match(/^#\/video\/([A-Za-z0-9]{11})/);
   if (detail) return `/watch/${detail[1]}/`;
-  if (hash.startsWith("#/performers")) return "/performers";
-  if (hash.startsWith("#/saved")) return "/saved";
-  if (hash === "#/" || hash === "#") return "/";
+  if (hash.startsWith("#/performers")) return PERFORMERS_PATH;
+  if (hash.startsWith("#/saved")) return "/saved/";
+  if (hash === "#/" || hash === "#" || hash.startsWith("#/?")) return HOME_PATH;
   return null;
+}
+function homeRedirectTarget() {
+  const hash = window.location.hash || "";
+  const search = hash.startsWith("#/?") ? hash.slice(2) : window.location.search;
+  return `${HOME_PATH}${search}`;
 }
 
 function AgeGate({ onAccept }) {
@@ -69,13 +119,14 @@ function VideoCard({ video, saved, onToggleSave }) {
 
 function Header({ mobileMenu, setMobileMenu, query, setQuery, submitSearch, savedCount }) {
   return <>
-    <div className="notice"><ShieldCheck size={14}/> Adults only · Browse responsibly · <a href="#safety">Safety information</a></div>
+    <div className="notice"><ShieldCheck size={14}/> Adults only · Browse responsibly · <a href="/about.html">Safety information</a></div>
     <header className="topbar">
-      <a className="brand" href="/"><span className="brand-mark">FAV</span><span>FREE ADULT <span className="brand-accent">VIDEOS</span><small>VIDEO DISCOVERY</small></span></a>
+      <a className="brand" href={HOME_PATH}><span className="brand-mark">FAV</span><span>FREE ADULT <span className="brand-accent">VIDEOS</span><small>VIDEO DISCOVERY</small></span></a>
       <nav className={mobileMenu ? "nav open" : "nav"}>
-        <a href="/" onClick={() => setMobileMenu(false)}><Flame size={16}/> Discover</a>
-        <a href="/performers" onClick={() => setMobileMenu(false)}><Users size={15}/> Performers</a>
-        <a href="/saved" onClick={() => setMobileMenu(false)}><Heart size={15}/> Saved ({savedCount})</a>
+        <a href={HOME_PATH} onClick={() => setMobileMenu(false)}><Flame size={16}/> Discover</a>
+        <a href={PERFORMERS_PATH} onClick={() => setMobileMenu(false)}><Users size={15}/> Performers</a>
+        <a href="/categories.html" onClick={() => setMobileMenu(false)}><LayoutGrid size={15}/> Categories</a>
+        <a href="/saved/" onClick={() => setMobileMenu(false)}><Heart size={15}/> Saved ({savedCount})</a>
       </nav>
       <form className="searchbar" onSubmit={submitSearch}><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search videos..." aria-label="Search videos"/><button type="submit">Search</button></form>
       <button className="mobile-menu" onClick={() => setMobileMenu(v => !v)} aria-label="Toggle menu">{mobileMenu ? <X/> : <Menu/>}</button>
@@ -83,38 +134,30 @@ function Header({ mobileMenu, setMobileMenu, query, setQuery, submitSearch, save
   </>;
 }
 
-function Catalogue({ videos, savedIds, toggleSave, loading, error, retry, page, totalPages, totalCount, sort, setSort, duration, setDuration, clearDuration, heading, onPage, emptyAction }) {
-  return <section className="catalogue" id="popular">
-    <div className="section-heading catalogue-heading"><div><span className="eyebrow">THE COLLECTION</span><h2>{heading}</h2><p className="subtle">{compact(totalCount)} listings available</p></div>
-      <div className="catalogue-controls"><label className="sort-control">Sort by <select value={sort} onChange={e => setSort(e.target.value)}>{SORTS.map(([v,label]) => <option value={v} key={v}>{label}</option>)}</select></label><label className="sort-control">Duration <select value={duration} onChange={e => setDuration(e.target.value)}><option value="all">Any length</option><option value="short">Under 10 min</option><option value="medium">10–30 min</option><option value="long">Over 30 min</option></select></label>{duration!=="all"&&<button className="clear-filter" onClick={clearDuration}>Clear duration</button>}</div>
-    </div>
-    {error && <div className="error-panel"><p>{error}</p><button onClick={retry}>Try again</button></div>}
-    {loading && <div className="loading-grid">{Array.from({length:8}).map((_,i)=><div className="skeleton" key={i}><div/><span/><span/></div>)}</div>}
-    {!loading && !error && videos.length > 0 && <div className="video-grid">{videos.map(v=><VideoCard key={v.id} video={v} saved={savedIds.includes(v.id)} onToggleSave={toggleSave}/>)}</div>}
-    {!loading && !error && videos.length === 0 && <div className="empty-state"><Search size={28}/><h3>No listings found</h3><p>Try another search phrase or browse the catalogue.</p><button className="primary-btn" onClick={emptyAction}>Show all listings</button></div>}
-    <div className="pagination"><button disabled={page<=1 || loading} onClick={()=>onPage(page-1)}><ChevronLeft size={17}/> Previous</button><span>Page <b>{page}</b> of {Math.max(totalPages,1)}</span><button disabled={page>=totalPages || loading} onClick={()=>onPage(page+1)}>Next <ChevronRight size={17}/></button></div>
-  </section>;
-}
-
 function VideoDetail({ id, savedIds, toggleSave }) {
   const [video,setVideo]=useState(null), [loading,setLoading]=useState(true), [error,setError]=useState("");
   const [related,setRelated]=useState([]),[relatedPage,setRelatedPage]=useState(1),[relatedPages,setRelatedPages]=useState(1),[relatedLoading,setRelatedLoading]=useState(false),[relatedError,setRelatedError]=useState(""),[relatedCategory,setRelatedCategory]=useState(""),[relatedRetry,setRelatedRetry]=useState(0);
   useEffect(()=>{let active=true; setLoading(true);setVideo(null);getVideoById(id).then(v=>{if(active){setVideo(v);setError(v?"":"This listing is unavailable or has been removed.");setRelatedCategory(v?.categories?.[0]?.name||"");setRelatedPage(1);}}).catch(e=>active&&setError(e.message)).finally(()=>active&&setLoading(false)); return ()=>{active=false;};},[id]);
+  useEffect(()=>{
+    const canonical = `${SITE_BASE}/watch/${id}/`;
+    if (video) applySeo({ title:`${video.title || "Untitled"} | ${SITE_NAME}`, canonical });
+    else if (error) applySeo({ title:`Listing unavailable | ${SITE_NAME}`, canonical, robots:"noindex,follow" });
+  },[video,error,id]);
   useEffect(()=>{if(!video||!relatedCategory)return;let active=true;setRelatedLoading(true);setRelatedError("");searchVideos({query:relatedCategory,page:relatedPage,order:"most-popular",perPage:12}).then(d=>{if(active){setRelated((d.videos||[]).filter(v=>v.id!==video.id));setRelatedPages(d.total_pages||1);}}).catch(e=>active&&setRelatedError(e.message||"Could not load similar listings.")).finally(()=>active&&setRelatedLoading(false));return()=>{active=false;};},[video,relatedCategory,relatedPage,relatedRetry]);
   if(loading) return <div className="detail-loading"><div className="skeleton-player"/><p>Loading listing details…</p></div>;
-  if(error || !video) return <div className="detail-empty"><a className="back-link" href="/"><ArrowLeft size={16}/> Back to discover</a><h2>Listing unavailable</h2><p>{error || "This listing could not be found."}</p></div>;
+  if(error || !video) return <div className="detail-empty"><a className="back-link" href={HOME_PATH}><ArrowLeft size={16}/> Back to discover</a><h2>Listing unavailable</h2><p>{error || "This listing could not be found."}</p></div>;
   const saved=savedIds.includes(video.id);
   return <main className="detail-page">
-    <a className="back-link" href="/"><ArrowLeft size={16}/> Back to discover</a>
+    <a className="back-link" href={HOME_PATH}><ArrowLeft size={16}/> Back to discover</a>
     <div className="detail-layout">
       <div className="player-column">
         <div className="player-frame"><iframe src={video.embed} title={video.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
         <h1>{video.title}</h1>
         <div className="detail-actions"><span><Eye size={15}/> {compact(video.views)} views</span><span><Star size={15}/> {video.rate || "—"}</span><span><Clock3 size={15}/> {video.length_min || "—"}</span><button className={saved?"is-saved":""} onClick={()=>toggleSave(video)}><Heart size={15} fill={saved?"currentColor":"none"}/>{saved?"Saved":"Save listing"}</button></div>
         <section className="detail-panel"><h3>Listing information</h3><p><CalendarDays size={15}/> Added: {video.added || "Not provided"}</p><p><Film size={15}/> ID: {video.id}</p>{video.quality && <p><Star size={15}/> Quality: {video.quality.hd ? "HD" : "Standard"}{video.quality.fps ? ` · ${video.quality.fps} FPS` : ""}</p>}
-          {video.keywords && <div className="keyword-list">{video.keywords.split(",").map(k=><a rel="nofollow" key={k} href={`/?q=${encodeURIComponent(k.trim())}`}>{k.trim()}</a>)}</div>}
+          {video.keywords && <div className="keyword-list">{video.keywords.split(",").map(k=><a rel="nofollow" key={k} href={`${HOME_PATH}?q=${encodeURIComponent(k.trim())}`}>{k.trim()}</a>)}</div>}
         </section>
-        {video.categories?.length>0 && <section className="detail-panel"><h3>Appears in</h3><div className="category-row">{video.categories.map(c=><a className="category-chip" key={c.id} href={c.slug?`/category/${encodeURIComponent(c.slug)}/`:`/?q=${encodeURIComponent(c.name)}`}>{c.name}</a>)}</div></section>}
+        {video.categories?.length>0 && <section className="detail-panel"><h3>Appears in</h3><div className="category-row">{video.categories.map(c=><a className="category-chip" key={c.id} href={c.slug?`/category/${encodeURIComponent(c.slug)}/`:`${HOME_PATH}?q=${encodeURIComponent(c.name)}`}>{c.name}</a>)}</div></section>}
         {video.pornstars?.length>0 && <section className="detail-panel"><h3>Performers</h3><div className="performer-tags">{video.pornstars.map(p=><span key={p.id}>{p.name}</span>)}</div></section>}
       </div>
       <aside className="detail-sidebar"><div className="side-note"><ShieldCheck/><h3>Browse responsibly</h3><p>Only access lawful material involving consenting adults. Use the provider's reporting and removal processes for policy violations.</p></div><a className="external-link" href={video.url} target="_blank" rel="noreferrer">Open source page <ExternalLink size={14}/></a></aside>
@@ -137,62 +180,91 @@ function VideoDetail({ id, savedIds, toggleSave }) {
   </main>;
 }
 
+function performerProfileHref(performer) {
+  const key = String(performer.id ?? performer.name ?? "");
+  return `/profile.html?performer=${encodeURIComponent(key)}`;
+}
+
 function PerformersPage() {
   const [items,setItems]=useState([]),[page,setPage]=useState(1),[totalPages,setTotalPages]=useState(1),[loading,setLoading]=useState(true),[error,setError]=useState("");
   useEffect(()=>{let active=true;setLoading(true);getPerformers({page,perPage:36}).then(d=>{if(active){setItems(d.pornstars||[]);setTotalPages(d.total_pages||1);}}).catch(e=>active&&setError(e.message)).finally(()=>active&&setLoading(false));return()=>{active=false;};},[page]);
   return <main className="directory-page"><div className="section-heading"><div><span className="eyebrow">DIRECTORY</span><h1>Performers</h1><p className="subtle">Browse the public performer index returned by the API.</p></div></div>
     {error&&<div className="error-panel">{error}</div>}
-    {loading?<div className="loading-grid">{Array.from({length:12}).map((_,i)=><div className="skeleton" key={i}><div/><span/></div>)}</div>:<div className="performer-grid">{items.map(p=><a className="performer-card" key={p.id} href={p.url} target="_blank" rel="noreferrer"><span className="performer-avatar"><Users/></span><strong>{p.name}</strong><small>{compact(p.videos)} listings · {compact(p.photos)} photos</small><ExternalLink size={13}/></a>)}</div>}
+    {loading?<div className="loading-grid">{Array.from({length:12}).map((_,i)=><div className="skeleton" key={i}><div/><span/></div>)}</div>:<div className="performer-grid">{items.map(p=><a className="performer-card" key={p.id ?? p.name} href={performerProfileHref(p)}><span className="performer-avatar"><Users/></span><strong>{p.name}</strong><small>{compact(p.videos)} listings · {compact(p.photos)} photos</small><ChevronRight size={13}/></a>)}</div>}
     <div className="pagination"><button disabled={page<=1||loading} onClick={()=>setPage(p=>p-1)}><ChevronLeft size={17}/> Previous</button><span>Page <b>{page}</b> of {totalPages}</span><button disabled={page>=totalPages||loading} onClick={()=>setPage(p=>p+1)}>Next <ChevronRight size={17}/></button></div>
+    <p><a href="/profile.html">Performer profiles</a></p>
   </main>;
 }
 
 function SavedPage({ saved, savedIds, toggleSave }) {
   return <main className="directory-page"><div className="section-heading"><div><span className="eyebrow">YOUR LIBRARY</span><h1>Saved listings</h1><p className="subtle">Saved locally in this browser on this device.</p></div></div>
     <VideoMarquee videos={saved} title="Your saved videos" eyebrow="YOUR LIBRARY" />
-    {saved.length ? <div className="video-grid">{saved.map(v=><VideoCard key={v.id} video={v} saved={savedIds.includes(v.id)} onToggleSave={toggleSave}/>)}</div> : <div className="empty-state"><BookmarkCheck size={28}/><h3>No saved listings yet</h3><p>Use the heart icon on any listing to add it here.</p><a className="primary-btn" href="/">Explore listings</a></div>}
+    {saved.length ? <div className="video-grid">{saved.map(v=><VideoCard key={v.id} video={v} saved={savedIds.includes(v.id)} onToggleSave={toggleSave}/>)}</div> : <div className="empty-state"><BookmarkCheck size={28}/><h3>No saved listings yet</h3><p>Use the heart icon on any listing to add it here.</p><a className="primary-btn" href={HOME_PATH}>Explore listings</a></div>}
   </main>;
+}
+
+function NotFoundPage() {
+  return <main className="detail-empty"><h1>Page not found</h1><p>The requested page could not be found.</p><a className="back-link" href={HOME_PATH}>Back to discover</a></main>;
 }
 
 export default function App() {
   const [ageOk,setAgeOk]=useState(()=>sessionStorage.getItem("adult-confirmed")==="yes");
   const [route,setRoute]=useState(routeFromPath);
-  const [videos,setVideos]=useState([]),[categories,setCategories]=useState([]),[categoriesError,setCategoriesError]=useState("");
-  const [query,setQuery]=useState(""),[activeQuery,setActiveQuery]=useState("all"),[sort,setSort]=useState(DEFAULT_SORT),[duration,setDuration]=useState("all");
-  const [page,setPage]=useState(1),[totalPages,setTotalPages]=useState(1),[totalCount,setTotalCount]=useState(0);
-  const [loading,setLoading]=useState(false),[error,setError]=useState(""),[mobileMenu,setMobileMenu]=useState(false);
-  const requestId = useRef(0);
+  const [query,setQuery]=useState("");
+  const [mobileMenu,setMobileMenu]=useState(false);
+  const homeRedirectStarted=useRef(false);
   // Key renamed with the site (formerly "afterdark-saved"); fall back to the old
   // key so existing visitors keep their saved listings, then re-save under the new one.
   const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem("free-adult-videos-saved")||localStorage.getItem("afterdark-saved")||"[]");}catch{return[];}});
   const savedIds=useMemo(()=>saved.map(v=>v.id),[saved]);
 
+  // Keep document title / canonical / robots in sync with the active SPA route.
   useEffect(()=>{
-    // One-time redirect for legacy hash links
+    if(route.page==="redirect-home") return;
+    if(route.page==="performers") applySeo({ title:`Performers | ${SITE_NAME}`, canonical:PERFORMERS_URL });
+    else if(route.page==="saved") applySeo({ title:`Saved | ${SITE_NAME}`, canonical:`${SITE_BASE}/saved/`, robots:"noindex,follow" });
+    else if(route.page==="video") applySeo({ title:`Loading listing… | ${SITE_NAME}`, canonical:`${SITE_BASE}/watch/${route.id}/`, robots:"noindex,follow" });
+    else if(route.page==="not-found") applySeo({ title:`Page not found | ${SITE_NAME}`, robots:"noindex,follow" });
+  },[route]);
+
+  // The React home is gone. Old home entry points load the standalone document
+  // instead of mounting a second catalogue implementation.
+  useEffect(()=>{
+    if(route.page!=="redirect-home") {
+      homeRedirectStarted.current=false;
+      return;
+    }
+    if(homeRedirectStarted.current)return;
+    homeRedirectStarted.current=true;
+    // A static host should serve homepage.html directly. Avoid a loop if a
+    // fallback server accidentally sends that exact URL through this shell.
+    if(window.location.pathname.replace(/\/+$/, "")===HOME_PATH && !window.location.hash)return;
+    window.location.replace(homeRedirectTarget());
+  },[route]);
+
+  useEffect(()=>{
     const legacy = legacyHashTarget();
-    if (legacy) window.history.replaceState({}, "", legacy);
-    // Intercept same-origin clicks on SPA routes -> client-side navigation (no reload)
+    if (legacy === HOME_PATH) {
+      setRoute({ page: "redirect-home" });
+      return;
+    }
+    if (legacy) {
+      window.history.replaceState({}, "", legacy);
+      setRoute(routeFromPath());
+    }
+    if (isHomePath(window.location.pathname)) {
+      setRoute({ page: "redirect-home" });
+      return;
+    }
+    // Intercept same-origin clicks on the remaining SPA routes only.
     const onClick = (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button ?? 0) !== 0) return;
       const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.getAttribute("href"), window.location.origin);
       if (url.origin !== window.location.origin) return;
-      // In-app keyword search links (/?q=…) -> client-side search, no full reload
-      const q = url.searchParams.get("q");
-      if (q !== null && url.pathname === "/" && [...url.searchParams.keys()].every(k => k === "q")) {
-        e.preventDefault();
-        const term = q.trim();
-        window.history.pushState({}, "", `/?q=${encodeURIComponent(term)}`);
-        window.scrollTo(0, 0);
-        setRoute({ page: "home" });
-        setQuery(term);
-        load({ query: term || "all", page: 1 });
-        setMobileMenu(false);
-        return;
-      }
-      if (url.search || url.hash) return; // other query/fragment links: let the browser navigate
-      if (!isSpaPath(url.pathname)) return; // static pages, legal pages, /category/*, external: normal navigation
+      if (url.search || url.hash) return;
+      if (!isSpaPath(url.pathname)) return;
       e.preventDefault();
       window.history.pushState({}, "", url.pathname);
       window.scrollTo(0, 0);
@@ -200,84 +272,36 @@ export default function App() {
       setMobileMenu(false);
     };
     const onPop = () => {
+      if (legacyHashTarget()===HOME_PATH || isHomePath(window.location.pathname)) {
+        setRoute({ page: "redirect-home" });
+        return;
+      }
       setRoute(routeFromPath());
       setMobileMenu(false);
-      if (window.location.pathname === "/") {
-        const params = new URLSearchParams(window.location.search);
-        const term = (params.get("q") || "").trim();
-        const nextPage = Math.max(1, Number(params.get("page")) || 1);
-        const nextSort = SORTS.some(([value]) => value === params.get("sort")) ? params.get("sort") : DEFAULT_SORT;
-        const nextDuration = ["all", "short", "medium", "long"].includes(params.get("duration")) ? (params.get("duration") || "all") : "all";
-        setQuery(term); setDuration(nextDuration);
-        load({ query: term || "all", page: nextPage, sort: nextSort, duration: nextDuration, syncUrl: false });
-      }
     };
     document.addEventListener("click", onClick);
     window.addEventListener("popstate", onPop);
     return () => { document.removeEventListener("click", onClick); window.removeEventListener("popstate", onPop); };
   },[]);
   useEffect(()=>{localStorage.setItem("free-adult-videos-saved",JSON.stringify(saved));},[saved]);
-  async function load(next={}) {
-    const q=next.query??activeQuery,p=next.page??page,s=next.sort??sort,durationValue=next.duration??duration;
-    const id=++requestId.current;
-    setLoading(true);setError("");
-    if (next.syncUrl !== false && window.location.pathname === "/") {
-      const params = new URLSearchParams();
-      if (q !== "all") params.set("q", q);
-      if (p > 1) params.set("page", String(p));
-      if (s !== DEFAULT_SORT) params.set("sort", s);
-      if (durationValue !== "all") params.set("duration", durationValue);
-      const search = params.toString();
-      const nextUrl = `/${search ? `?${search}` : ""}`;
-      if (next.pushHistory) window.history.pushState({}, "", nextUrl);
-      else window.history.replaceState({}, "", nextUrl);
-    }
-    try {
-      const lengthBounds = durationValue === "short" ? { maxLength: 10 } : durationValue === "medium" ? { minLength: 10, maxLength: 30 } : durationValue === "long" ? { minLength: 30 } : {};
-      const d=await searchVideos({query:q,page:p,order:s,perPage:24,...lengthBounds});
-      if(id!==requestId.current)return;
-      const seenIds=new Set();
-      const uniqueVideos=(Array.isArray(d.videos)?d.videos:[]).filter(v=>{if(!v?.id||seenIds.has(v.id))return false;seenIds.add(v.id);return true;});
-      setVideos(uniqueVideos);setTotalPages(d.total_pages||1);setTotalCount(d.total_count||0);setActiveQuery(q);setPage(p);setSort(s);setDuration(durationValue);
-    } catch(e) {
-      if(id!==requestId.current)return;
-      setError(e.message||"Could not load listings.");setVideos([]);
-    } finally { if(id===requestId.current)setLoading(false); }
+
+  function navigateToStandaloneHome(term = "") {
+    const params = new URLSearchParams();
+    if (term && term !== "all") params.set("q", term);
+    const search = params.toString();
+    window.location.assign(`${HOME_PATH}${search ? `?${search}` : ""}`);
   }
-  async function loadCategories(){setCategoriesError("");try{const data=await getCategories();setCategories(data.categories||[]);if(!data.categories?.length)setCategoriesError("No categories were returned by the catalogue.");}catch(error){setCategoriesError(error.message||"Categories could not be loaded.");}}
-  function browseCategory(term){const alreadyHome=window.location.pathname==="/";if(!alreadyHome){window.history.pushState({},"","/");setRoute({page:"home"});}setQuery(term);load({query:term,page:1,pushHistory:alreadyHome});document.getElementById("popular")?.scrollIntoView?.({behavior:"smooth",block:"start"});}
-  function browseAllVideos(){setQuery("");load({query:"all",page:1});document.getElementById("popular")?.scrollIntoView?.({behavior:"smooth",block:"start"});}
-  useEffect(()=>{if(!ageOk)return;const params=new URLSearchParams(window.location.search);const term=(params.get("q")||"").trim();const initial=term||"all";const initialPage=Math.max(1,Number(params.get("page"))||1);const initialSort=SORTS.some(([v])=>v===params.get("sort"))?params.get("sort"):DEFAULT_SORT;const initialDuration=["all","short","medium","long"].includes(params.get("duration"))?(params.get("duration")||"all"):"all";setQuery(term);setDuration(initialDuration);load({query:initial,page:initialPage,sort:initialSort,duration:initialDuration});loadCategories();},[ageOk]);
-  function submitSearch(e){e.preventDefault();const term=query.trim()||"all";const alreadyHome=window.location.pathname==="/";if(!alreadyHome){window.history.pushState({},"","/");setRoute({page:"home"});}load({query:term,page:1,pushHistory:alreadyHome});}
+  function submitSearch(e){e.preventDefault();navigateToStandaloneHome(query.trim()||"all");}
   function toggleSave(video){setSaved(current=>current.some(v=>v.id===video.id)?current.filter(v=>v.id!==video.id):[video,...current]);}
-  const heading=useMemo(()=>activeQuery==="all"?"Explore listings":`Results for “${activeQuery}”`,[activeQuery]);
+
+  if(route.page==="redirect-home") return <main className="detail-empty"><p>Redirecting to the standalone catalogue…</p><a className="back-link" href={HOME_PATH}>Open catalogue</a></main>;
   if(!ageOk)return <AgeGate onAccept={()=>{sessionStorage.setItem("adult-confirmed","yes");setAgeOk(true);}}/>;
   return <div className="app-shell">
     <Header mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} query={query} setQuery={setQuery} submitSearch={submitSearch} savedCount={saved.length}/>
     {route.page==="video"&&<VideoDetail id={route.id} savedIds={savedIds} toggleSave={toggleSave}/>}
     {route.page==="performers"&&<PerformersPage/>}
     {route.page==="saved"&&<SavedPage saved={saved} savedIds={savedIds} toggleSave={toggleSave}/>}
-    {route.page==="home"&&<main>
-      <section className="hero" id="discover"><div className="hero-content"><span className="hero-kicker"><span className="live-dot"/> VIDEO DISCOVERY</span><h1>Find what you're<br/><em>looking for.</em></h1><p>Explore a searchable catalogue with popular, newly added and highly rated listings.</p>
-        <form className="hero-search" onSubmit={submitSearch}><Search size={20}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search the catalogue..." aria-label="Search catalogue"/><button type="submit"><Search size={17}/> Explore</button></form>
-        <div className="hero-foot"><span><ShieldCheck size={14}/> 18+ audience</span><span><RefreshCw size={14}/> Live catalogue results</span><a href="#popular">Browse listings ↓</a></div></div>
-        <div className="hero-art" aria-hidden="true"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-core"><Play fill="currentColor" size={42}/></div><div className="art-tag tag-one">DISCOVER</div><div className="art-tag tag-two">EXPLORE</div></div>
-      </section>
-      <CategoryPanel
-        categories={categories}
-        error={categoriesError}
-        onRetry={loadCategories}
-        onBrowse={browseCategory}
-        onBrowseAll={browseAllVideos}
-      />
-      <VideoMarquee
-        videos={videos}
-        categories={categories}
-        activeQuery={activeQuery}
-      />
-      <Catalogue videos={videos} savedIds={savedIds} toggleSave={toggleSave} loading={loading} error={error} retry={()=>load()} page={page} totalPages={totalPages} totalCount={totalCount} sort={sort} setSort={s=>load({sort:s,page:1})} duration={duration} setDuration={d=>load({duration:d,page:1})} clearDuration={()=>load({duration:"all",page:1})} heading={heading} onPage={p=>{load({page:p});window.scrollTo({top:520,behavior:"smooth"});}} emptyAction={()=>{setQuery("");load({query:"all",page:1});}}/>
-      <section className="safety" id="safety"><div className="safety-icon"><ShieldCheck/></div><div><h3>Adults-only access</h3><p>This interface is intended for adults. Follow applicable local laws, platform terms, and content rights requirements. Do not upload, link to, or promote illegal, non-consensual, or underage material. Report and remove any content that violates the provider's policies.</p></div></section>
-    </main>}
-    <footer><a className="footer-brand" href="/">FREE<span> ADULT VIDEOS</span></a><span>Independent discovery interface · Metadata supplied by Eporner API</span><div><a href="/category/">All categories</a><a href="#safety">Safety</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a><a href="/recently-added.html">Recently added</a><a href="/most-popular.html">Most popular</a><a href="/top-rated.html">Top rated</a><a href="/trending-this-week.html">Trending this week</a><a href="/trending-this-month.html">Trending this month</a><a href="/longest.html">Longest</a><a href="/shortest.html">Shortest</a><a href="https://www.eporner.com/api/v2/#terms" target="_blank" rel="noreferrer">API terms</a></div></footer>
+    {route.page==="not-found"&&<NotFoundPage/>}
+    <footer><a className="footer-brand" href={HOME_PATH}>FREE<span> ADULT VIDEOS</span></a><span>Independent discovery interface · Metadata supplied by Eporner API</span><div><a href="/categories.html">All categories</a><a href="/about.html">Safety</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a><a href="/recently-added.html">Recently added</a><a href="/most-popular.html">Most popular</a><a href="/top-rated.html">Top rated</a><a href="/trending-this-week.html">Trending this week</a><a href="/trending-this-month.html">Trending this month</a><a href="/longest.html">Longest</a><a href="/shortest.html">Shortest</a><a href="https://www.eporner.com/api/v2/#terms" target="_blank" rel="noreferrer">API terms</a></div></footer>
   </div>;
 }
