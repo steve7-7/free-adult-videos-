@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://freevideos.hyper.co.ke/sitemap.xml
