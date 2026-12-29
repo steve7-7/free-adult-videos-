@@ -37,6 +37,7 @@ describe("category browser", () => {
   it("opens a searchable dialog and closes after choosing a category", async () => {
     const user = userEvent.setup();
     const { onBrowse } = renderPanel();
+    expect(screen.getByRole("button", { name: "Browse Outdoor" }).querySelector(".category-label")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /open category browser/i }));
 
     const dialog = screen.getByRole("dialog");

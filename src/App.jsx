@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { searchVideos, getCategories, getVideoById, getPerformers } from "./api";
 import CategoryPanel from "./CategoryPanel";
+import VideoMarquee from "./VideoMarquee";
 
 const DEFAULT_SORT = "latest";
 const SORTS = [
@@ -260,6 +261,11 @@ export default function App() {
         onRetry={loadCategories}
         onBrowse={browseCategory}
         onBrowseAll={browseAllVideos}
+      />
+      <VideoMarquee
+        videos={videos}
+        categories={categories}
+        activeQuery={activeQuery}
       />
       <Catalogue videos={videos} savedIds={savedIds} toggleSave={toggleSave} loading={loading} error={error} retry={()=>load()} page={page} totalPages={totalPages} totalCount={totalCount} sort={sort} setSort={s=>load({sort:s,page:1})} duration={duration} setDuration={d=>load({duration:d,page:1})} clearDuration={()=>load({duration:"all",page:1})} heading={heading} onPage={p=>{load({page:p});window.scrollTo({top:520,behavior:"smooth"});}} emptyAction={()=>{setQuery("");load({query:"all",page:1});}}/>
       <section className="safety" id="safety"><div className="safety-icon"><ShieldCheck/></div><div><h3>Adults-only access</h3><p>This interface is intended for adults. Follow applicable local laws, platform terms, and content rights requirements. Do not upload, link to, or promote illegal, non-consensual, or underage material. Report and remove any content that violates the provider's policies.</p></div></section>

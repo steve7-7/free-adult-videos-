@@ -68,6 +68,14 @@
   gap: 12px;
 }
 
+.category-label {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .category-item {
   width: 100%;
   min-height: 58px;
@@ -127,8 +135,7 @@
 
 .category-card {
   min-height: 82px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   gap: 12px;
   padding: 14px;
   border: 1px solid #302d3b;
@@ -141,6 +148,10 @@
   border-color: #75506a;
   background: #211c29;
   transform: translateY(-2px);
+}
+
+.category-card .category-label {
+  gap: 12px;
 }
 
 .category-card .category-letter {

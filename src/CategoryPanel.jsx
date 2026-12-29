@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, LayoutGrid, Search, X } from "lucide-react";
+import CategoryLabel from "./CategoryLabel";
 
 const FALLBACK_CATEGORIES = [
   { id: "suggest-trending", name: "Trending" },
@@ -30,7 +31,6 @@ function formatCategoryCount(category) {
 function CategoryItem({ category, showCount = false, onBrowse, card = false }) {
   const name = String(category.name).trim();
   const plainName = name.replace(/^#/, "");
-  const label = name.startsWith("#") ? name : `#${name}`;
   const count = showCount ? formatCategoryCount(category) : null;
   return (
     <button
@@ -39,8 +39,7 @@ function CategoryItem({ category, showCount = false, onBrowse, card = false }) {
       onClick={() => onBrowse?.(plainName)}
       aria-label={`Browse ${plainName}`}
     >
-      <span className="category-letter" aria-hidden="true">{plainName.charAt(0).toUpperCase()}</span>
-      <span className="category-item-name">{label}</span>
+      <CategoryLabel category={category} />
       {count !== null && <span className="category-count">{count}</span>}
     </button>
   );

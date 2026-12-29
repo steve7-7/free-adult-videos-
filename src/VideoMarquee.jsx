@@ -1,0 +1,164 @@
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import CategoryLabel from "./CategoryLabel";
+
+function categoryForVideo(video, categories, activeQuery) {
+  const rawCategory = (Array.isArray(video.categories) ? video.categories[0] : video.categories)
+    || video.category
+    || video.category_name;
+  if (rawCategory) return typeof rawCategory === "string" ? { name: rawCategory } : rawCategory;
+
+  const query = String(activeQuery || "").trim();
+  const matchingCategory = categories.find((category) =>
+    String(category.name).toLowerCase() === query.toLowerCase(),
+  );
+  if (matchingCategory) return matchingCategory;
+  return { name: query && query !== "all" ? query : "Featured" };
+}
+
+function MarqueeCard({ video, categories, activeQuery }) {
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const thumb = video.default_thumb?.src;
+  const title = video.title || "Untitled listing";
+
+  return (
+    <div className="marquee-card">
+      <a
+        className="marquee-card-link"
+        href={`/watch/${video.id}/`}
+        aria-label={`Open details for ${title}`}
+      >
+        <div className="marquee-thumb">
+          {thumb && !thumbFailed ? (
+            <img
+              src={thumb}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={() => setThumbFailed(true)}
+            />
+          ) : (
+            <div className="marquee-thumb-placeholder"><Play aria-hidden="true" /></div>
+          )}
+          {video.quality?.hd && <span className="quality-badge">HD</span>}
+          <span className="duration">{video.length_min || "—"}</span>
+          <span className="marquee-play" aria-hidden="true"><Play fill="currentColor" size={22} /></span>
+        </div>
+        <div className="marquee-card-body">
+          <h3 title={title}>{title}</h3>
+          <CategoryLabel
+            category={categoryForVideo(video, categories, activeQuery)}
+            className="marquee-category-label"
+          />
+          <div className="marquee-card-meta">
+            <span>{Number(video.views || 0).toLocaleString("en")} views</span>
+            {video.rate && <span>★ {video.rate}</span>}
+          </div>
+        </div>
+      </a>
+    </div>
+  );
+}
+
+export default function VideoMarquee({ videos = [], categories = [], activeQuery = "all" }) {
+  const trackRef = useRef(null);
+  const [userPaused, setUserPaused] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const videoList = Array.isArray(videos) ? videos : [];
+  const categoryList = Array.isArray(categories) ? categories : [];
+  const isPaused = userPaused || interacting || reducedMotion;
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return undefined;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setReducedMotion(media.matches);
+    updatePreference();
+    media.addEventListener?.("change", updatePreference);
+    return () => media.removeEventListener?.("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || videoList.length < 2) return undefined;
+    const timer = window.setInterval(() => {
+      const track = trackRef.current;
+      if (!track) return;
+      const amount = Math.max(track.clientWidth * 0.8, 280);
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+      if (atEnd) {
+        if (typeof track.scrollTo === "function") track.scrollTo({ left: 0, behavior: "smooth" });
+        else track.scrollLeft = 0;
+      } else if (typeof track.scrollBy === "function") {
+        track.scrollBy({ left: amount, behavior: "smooth" });
+      }
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [isPaused, videoList.length]);
+
+  function scrollTrack(direction) {
+    const track = trackRef.current;
+    if (!track) return;
+    const amount = Math.max(track.clientWidth * 0.8, 280) * direction;
+    if (typeof track.scrollBy === "function") {
+      track.scrollBy({ left: amount, behavior: reducedMotion ? "auto" : "smooth" });
+    } else {
+      track.scrollLeft += amount;
+    }
+  }
+
+  if (videoList.length < 2) return null;
+
+  return (
+    <section
+      className="video-marquee"
+      aria-labelledby="video-marquee-title"
+      onMouseEnter={() => setInteracting(true)}
+      onMouseLeave={() => setInteracting(false)}
+      onFocus={() => setInteracting(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
+      }}
+    >
+      <div className="video-marquee-heading">
+        <div>
+          <span className="eyebrow">IN THIS FEED</span>
+          <h2 id="video-marquee-title">Featured videos</h2>
+        </div>
+        <div className="video-marquee-controls">
+          <button type="button" onClick={() => scrollTrack(-1)} aria-label="Previous videos">
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setUserPaused((paused) => !paused)}
+            aria-label={userPaused ? "Resume video carousel" : "Pause video carousel"}
+            aria-pressed={userPaused}
+          >
+            {userPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+          </button>
+          <button type="button" onClick={() => scrollTrack(1)} aria-label="Next videos">
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={trackRef}
+        className="video-marquee-track"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured video carousel"
+        tabIndex={0}
+      >
+        {videoList.map((video) => (
+          <MarqueeCard
+            key={video.id}
+            video={video}
+            categories={categoryList}
+            activeQuery={activeQuery}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}

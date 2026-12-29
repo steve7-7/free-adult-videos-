@@ -33,6 +33,7 @@ export function searchVideos({ query = "all", page = 1, perPage = 24, order = "l
   return get("/video/search/", {
     query: query.trim() || "all", page, per_page: perPage, order,
     thumbs: "default", thumbsize: "medium", min_length: minLength, max_length: maxLength,
+    fields: "categories",
   });
 }
 

@@ -21,6 +21,7 @@ describe("searchVideos", () => {
     expect(url.searchParams.get("order")).toBe("latest");
     expect(url.searchParams.get("min_length")).toBe("10");
     expect(url.searchParams.get("max_length")).toBe("30");
+    expect(url.searchParams.get("fields")).toBe("categories");
   });
 
   it("reports provider throttling in a user-friendly way", async () => {
