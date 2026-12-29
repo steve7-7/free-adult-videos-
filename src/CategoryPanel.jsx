@@ -23,42 +23,25 @@ const FALLBACK_CATEGORIES = [
   { id: "suggest-monthly", name: "Trending this month" },
 ];
 
-function categoryKey(value) {
-  return String(value || "")
-    .trim()
-    .replace(/^#/, "")
-    .toLowerCase()
-    .replace(/[\s-]+/g, "");
-}
-
-function numericCategoryCount(value) {
+function rawCategoryCount(category) {
+  const value = category.count
+    ?? (Array.isArray(category.videos) ? category.videos.length : category.videos)
+    ?? category.video_count
+    ?? category.videos_count
+    ?? category.total_videos
+    ?? category.total_count
+    ?? category.total;
   if ((typeof value !== "number" && typeof value !== "string") || String(value).trim() === "") return null;
   const number = Number(value);
   return Number.isFinite(number) ? Math.max(0, number) : null;
 }
 
-function rawCategoryCount(category) {
-  if (!category || typeof category !== "object") return null;
-  const values = [
-    category.count,
-    Array.isArray(category.videos) ? category.videos.length : category.videos,
-    category.video_count,
-    category.videos_count,
-    category.total_videos,
-    category.total_count,
-    category.total,
-  ];
-  const counts = values.map(numericCategoryCount).filter((value) => value !== null);
-  return counts.length ? Math.max(...counts) : null;
-}
-
 function formatCategoryCount(count) {
-  const number = numericCategoryCount(count);
-  if (number === null) return null;
+  if (!Number.isFinite(count)) return null;
   return new Intl.NumberFormat("en", {
-    notation: number >= 10000 ? "compact" : "standard",
+    notation: count >= 10000 ? "compact" : "standard",
     maximumFractionDigits: 1,
-  }).format(number);
+  }).format(count);
 }
 
 // Adapted from the reusable rail component: normalize provider categories,
@@ -68,7 +51,7 @@ function normalizeCategories(categories) {
   for (const category of categories) {
     if (!category || typeof category !== "object") continue;
     const name = String(category.name || "").trim().replace(/^#/, "");
-    const key = categoryKey(name);
+    const key = name.toLowerCase();
     if (!name || !key) continue;
     const previous = map.get(key);
     map.set(key, {
@@ -76,7 +59,7 @@ function normalizeCategories(categories) {
       ...category,
       name,
       key,
-      count: Math.max(numericCategoryCount(previous?.count) ?? 0, rawCategoryCount(category) ?? 0),
+      count: Math.max(previous?.count ?? 0, rawCategoryCount(category) ?? 0),
       featured: Boolean(previous?.featured || category.featured),
     });
   }
@@ -125,7 +108,7 @@ function CategoryRail({
   showAllCategories,
   className = "",
 }) {
-  const active = categoryKey(activeKey);
+  const active = String(activeKey || "").trim().replace(/^#/, "").toLowerCase();
   const allActive = !active;
   const visibleItems = groups.visible;
 
@@ -144,7 +127,7 @@ function CategoryRail({
       {!onClose && (
         <div className="category-rail-heading">
           <h2>Categories</h2>
-          <p>{visibleItems.length} tags{totalClips > 0 ? ` · ${formatCategoryCount(totalClips)} clips` : ""}</p>
+          <p>{visibleItems.length} tags{totalClips > 0 ? ` · ${totalClips} clips` : ""}</p>
         </div>
       )}
 
@@ -164,6 +147,17 @@ function CategoryRail({
             </button>
           )}
         </div>
+        {onClose && (
+          <button
+            id="category-rail-close"
+            type="button"
+            onClick={onClose}
+            aria-label="Close categories"
+            className="category-rail-close"
+          >
+            <X aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <div className="category-rail-list">
@@ -226,47 +220,6 @@ function CategoryRail({
   );
 }
 
-// The earlier card-based panel is kept as a separate, visible companion to
-// the newer rail. It uses the same category data and browse callback, while
-// the rail retains its own search, grouping, and drawer behavior.
-function CategoryCardPanel({ categories, onBrowse, onOpenBrowser, isOpen = false }) {
-  return (
-    <section className="category-card-panel" aria-labelledby="category-card-panel-title">
-      <div className="category-card-panel-heading">
-        <div>
-          <span className="eyebrow">FEATURED TOPICS</span>
-          <h3 id="category-card-panel-title">Featured categories</h3>
-        </div>
-        <button
-          type="button"
-          className="category-card-panel-all"
-          onClick={onOpenBrowser}
-          aria-haspopup="dialog"
-          aria-expanded={isOpen}
-          aria-controls="category-drawer"
-        >
-          <span>All categories</span>
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </button>
-      </div>
-      <div className="category-card-grid">
-        {categories.map((category) => (
-          <button
-            key={category.key}
-            type="button"
-            className="category-item category-card"
-            aria-label={`Featured ${category.name}`}
-            onClick={() => onBrowse(category.name)}
-          >
-            <CategoryLabel category={category} />
-            {category.count > 0 && <span className="category-count">{formatCategoryCount(category.count)}</span>}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default function CategoryPanel({
   categories = [],
   error,
@@ -278,7 +231,7 @@ export default function CategoryPanel({
   isLoading,
 }) {
   const [search, setSearch] = useState("");
-  const [showAllCategories, setShowAllCategories] = useState(true);
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const drawerRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -291,27 +244,27 @@ export default function CategoryPanel({
   }, [categories]);
 
   const groups = useMemo(() => {
-    const term = categoryKey(search);
+    const term = search.toLowerCase().replace(/[\s-]+/g, "");
     const visible = items.filter((item) =>
-      !term || categoryKey(item.name).includes(term),
+      !term || item.name.toLowerCase().replace(/[\s-]+/g, "").includes(term),
     );
     const others = visible.filter((item) => !item.featured);
     const byCount = (a, b) =>
       (b.count ?? 0) - (a.count ?? 0) || a.name.localeCompare(b.name);
     const withClips = others.filter((item) => (item.count ?? 0) > 0).sort(byCount);
     const rest = others.filter((item) => (item.count ?? 0) === 0).sort(byCount);
-    const showAll = showAllCategories || Boolean(term);
     return {
       featured: visible.filter((item) => item.featured),
-      withClips: showAll ? withClips : withClips.slice(0, 12),
-      rest: showAll ? rest : rest.slice(0, 12),
+      withClips: showAllCategories ? withClips : withClips.slice(0, 12),
+      rest: showAllCategories ? rest : rest.slice(0, 12),
       searching: Boolean(term),
       visible,
     };
   }, [items, search, showAllCategories]);
 
-  const shortcuts = items.slice(0, 12);
-  const inlineCategories = items.slice(0, 12);
+  const shortcuts = items
+    .filter((item) => item.featured || (item.count ?? 0) > 0)
+    .slice(0, 8);
 
   function openDrawer() {
     previousFocusRef.current = document.activeElement;
@@ -370,14 +323,14 @@ export default function CategoryPanel({
     onBrowse?.(name);
     if (isOpen) {
       setSearch("");
-      setShowAllCategories(true);
+      setShowAllCategories(false);
       closeDrawer();
     }
   }
 
   function browseAll() {
     setSearch("");
-    setShowAllCategories(true);
+    setShowAllCategories(false);
     if (isOpen) closeDrawer();
     onBrowseAll?.();
   }
@@ -400,13 +353,13 @@ export default function CategoryPanel({
     );
   }
 
-  const normalizedActiveKey = categoryKey(activeKey);
+  const normalizedActiveKey = String(activeKey || "").trim().replace(/^#/, "").toLowerCase();
   const railProps = {
     groups,
     activeKey: normalizedActiveKey,
     totalClips,
     search,
-    isLoading: typeof isLoading === "function" ? isLoading : () => Boolean(isLoading),
+    isLoading: isLoading ?? (() => false),
     onSearch: setSearch,
     onSelect: selectCategory,
     onToggleAll: toggleAllKeywords,
@@ -443,15 +396,6 @@ export default function CategoryPanel({
           <CategoryRail {...railProps} />
         </aside>
 
-        <div className="category-rail-content">
-          <CategoryCardPanel
-            categories={inlineCategories}
-            onBrowse={selectCategory}
-            onOpenBrowser={openDrawer}
-            isOpen={isOpen}
-          />
-        </div>
-
         <div className="category-mobile">
           <button
             type="button"
@@ -482,13 +426,7 @@ export default function CategoryPanel({
                 #{item.name}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={openDrawer}
-              aria-haspopup="dialog"
-              aria-expanded={isOpen}
-              aria-controls="category-drawer"
-            >More</button>
+            <button type="button" onClick={openDrawer}>More</button>
           </nav>
         </div>
       </div>
