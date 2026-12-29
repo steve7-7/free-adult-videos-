@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import CategoryLabel from "./CategoryLabel";
 
@@ -10,7 +10,7 @@ function categoryForVideo(video, categories, activeQuery) {
 
   const query = String(activeQuery || "").trim();
   const matchingCategory = categories.find((category) =>
-    String(category.name).toLowerCase() === query.toLowerCase(),
+    category && String(category.name).toLowerCase() === query.toLowerCase(),
   );
   if (matchingCategory) return matchingCategory;
   return { name: query && query !== "all" ? query : "Featured" };
@@ -40,7 +40,11 @@ function MarqueeCard({ video, categories, activeQuery }) {
           ) : (
             <div className="marquee-thumb-placeholder"><Play aria-hidden="true" /></div>
           )}
-          {video.quality?.hd && <span className="quality-badge">HD</span>}
+          {video.quality?.hd && (
+            <span className="quality-badge">
+              {Number(video.quality.fps) >= 60 ? "HD · 60 FPS" : "HD"}
+            </span>
+          )}
           <span className="duration">{video.length_min || "—"}</span>
           <span className="marquee-play" aria-hidden="true"><Play fill="currentColor" size={22} /></span>
         </div>
@@ -60,13 +64,29 @@ function MarqueeCard({ video, categories, activeQuery }) {
   );
 }
 
-export default function VideoMarquee({ videos = [], categories = [], activeQuery = "all" }) {
+export default function VideoMarquee({
+  videos = [],
+  categories = [],
+  activeQuery = "all",
+  title = "Featured videos",
+  eyebrow = "IN THIS FEED",
+}) {
   const trackRef = useRef(null);
+  const titleId = useId();
   const [userPaused, setUserPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const videoList = Array.isArray(videos) ? videos : [];
   const categoryList = Array.isArray(categories) ? categories : [];
+  const videoList = useMemo(() => {
+    const seen = new Set();
+    return (Array.isArray(videos) ? videos : [])
+      .filter((video) => {
+        if (!video || video.id === undefined || video.id === null || seen.has(video.id)) return false;
+        seen.add(video.id);
+        return true;
+      })
+      .slice(0, 12);
+  }, [videos]);
   const isPaused = userPaused || interacting || reducedMotion;
 
   useEffect(() => {
@@ -111,7 +131,7 @@ export default function VideoMarquee({ videos = [], categories = [], activeQuery
   return (
     <section
       className="video-marquee"
-      aria-labelledby="video-marquee-title"
+      aria-labelledby={titleId}
       onMouseEnter={() => setInteracting(true)}
       onMouseLeave={() => setInteracting(false)}
       onFocus={() => setInteracting(true)}
@@ -121,8 +141,8 @@ export default function VideoMarquee({ videos = [], categories = [], activeQuery
     >
       <div className="video-marquee-heading">
         <div>
-          <span className="eyebrow">IN THIS FEED</span>
-          <h2 id="video-marquee-title">Featured videos</h2>
+          <span className="eyebrow">{eyebrow}</span>
+          <h2 id={titleId}>{title}</h2>
         </div>
         <div className="video-marquee-controls">
           <button type="button" onClick={() => scrollTrack(-1)} aria-label="Previous videos">
@@ -147,7 +167,7 @@ export default function VideoMarquee({ videos = [], categories = [], activeQuery
         className="video-marquee-track"
         role="region"
         aria-roledescription="carousel"
-        aria-label="Featured video carousel"
+        aria-label={`${title} carousel`}
         tabIndex={0}
       >
         {videoList.map((video) => (

@@ -123,6 +123,13 @@ function VideoDetail({ id, savedIds, toggleSave }) {
       <div className="section-heading related-heading"><div><span className="eyebrow">MORE TO EXPLORE</span><h2 id="related-title">Similar listings</h2><p className="subtle">Browse more in {relatedCategory}.</p></div>
         {video.categories.length>1&&<div className="category-row related-category-picks" aria-label="Choose a related category">{video.categories.map(c=><button key={c.id} className={`category-chip ${relatedCategory===c.name?"active-chip":""}`} onClick={()=>{setRelatedCategory(c.name);setRelatedPage(1);}}>{c.name}</button>)}</div>}
       </div>
+      <VideoMarquee
+        videos={related}
+        categories={video.categories}
+        activeQuery={relatedCategory}
+        title="More like this"
+        eyebrow="RELATED FEED"
+      />
       {relatedError&&<div className="error-panel"><p>{relatedError}</p><button onClick={()=>setRelatedRetry(v=>v+1)}>Try again</button></div>}
       {relatedLoading?<div className="loading-grid">{Array.from({length:8}).map((_,i)=><div className="skeleton" key={i}><div/><span/><span/></div>)}</div>:related.length>0?<div className="video-grid">{related.map(v=><VideoCard key={v.id} video={v} saved={savedIds.includes(v.id)} onToggleSave={toggleSave}/>)}</div>:!relatedError&&<div className="empty-state"><h3>No similar listings found</h3><p>Try another category above.</p></div>}
       {relatedPages>1&&<div className="pagination"><button disabled={relatedPage<=1||relatedLoading} onClick={()=>setRelatedPage(p=>p-1)}><ChevronLeft size={17}/> Previous</button><span>Page <b>{relatedPage}</b> of {relatedPages}</span><button disabled={relatedPage>=relatedPages||relatedLoading} onClick={()=>setRelatedPage(p=>p+1)}>Next <ChevronRight size={17}/></button></div>}
@@ -142,6 +149,7 @@ function PerformersPage() {
 
 function SavedPage({ saved, savedIds, toggleSave }) {
   return <main className="directory-page"><div className="section-heading"><div><span className="eyebrow">YOUR LIBRARY</span><h1>Saved listings</h1><p className="subtle">Saved locally in this browser on this device.</p></div></div>
+    <VideoMarquee videos={saved} title="Your saved videos" eyebrow="YOUR LIBRARY" />
     {saved.length ? <div className="video-grid">{saved.map(v=><VideoCard key={v.id} video={v} saved={savedIds.includes(v.id)} onToggleSave={toggleSave}/>)}</div> : <div className="empty-state"><BookmarkCheck size={28}/><h3>No saved listings yet</h3><p>Use the heart icon on any listing to add it here.</p><a className="primary-btn" href="/">Explore listings</a></div>}
   </main>;
 }

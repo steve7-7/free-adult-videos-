@@ -44,6 +44,7 @@ small{color:var(--muted)}
 #load-more-videos:disabled{opacity:.65;cursor:wait}
 </style>
 <link rel="stylesheet" href="/pages.css">
+<script src="/marquee.js" defer></script>
 </head>
 <body class="static-page">
 <header><a class="brand" href="/">FREE<span> ADULT VIDEOS</span></a><nav><a href="/">Discover</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a></nav>
@@ -51,6 +52,7 @@ small{color:var(--muted)}
 <main><span class="eyebrow">CATALOGUE SORT</span><h1>Trending this month</h1>
 <p>Browse the catalogue with its listings sorted by <strong>trending this month</strong> — listings popular during the current month first, using the provider's monthly trending order. The videos below load live from the provider's catalogue — select any video to open its listing page.</p>
 <div class="panel"><strong>View Trending this month listings</strong><p><a href="/?sort=top-monthly">Browse the live catalogue sorted by trending this month →</a></p><p>Use the catalogue's sort control to switch ordering at any time, and search or filter by duration without leaving the page.</p></div>
+<div class="video-marquee" data-video-marquee data-query="all" data-order="top-monthly" hidden></div>
 <h2 id="videos-heading">Trending this month videos</h2>
 <p><small>18+ adults only. Select a video to open its listing page.</small></p>
 <div id="video-grid" class="video-grid" data-sort="top-monthly" aria-labelledby="videos-heading">

@@ -55,6 +55,18 @@ describe("video marquee", () => {
     expect(screen.getByRole("button", { name: "Resume video carousel" })).toBeTruthy();
   });
 
+  it("deduplicates videos and gives multiple instances distinct labels", () => {
+    render(<>
+      <VideoMarquee videos={[videos[0], videos[0], videos[1]]} title="First feed" />
+      <VideoMarquee videos={[videos[1], videos[2]]} title="Second feed" />
+    </>);
+
+    expect(screen.getAllByRole("link", { name: /open details for/i })).toHaveLength(4);
+    const headingIds = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.id);
+    expect(headingIds).toHaveLength(2);
+    expect(new Set(headingIds).size).toBe(2);
+  });
+
   it("does not render a carousel for fewer than two videos", () => {
     const { container } = render(<VideoMarquee videos={[videos[0]]} />);
     expect(container.firstChild).toBeNull();

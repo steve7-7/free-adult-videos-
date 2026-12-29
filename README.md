@@ -13,6 +13,7 @@ Responsive React + Vite front end using the supplied Eporner API v2 OpenAPI desc
 - Embedded player using the API's `embed` URL
 - Performer directory using `GET /pornstars/`
 - Save/unsave listings with browser-local storage
+- Reusable video carousels on the home feed, catalogue sort pages, generated category/watch pages, related listings, and saved listings
 - Responsive dark layout, loading and error states
 
 ## Run
@@ -35,7 +36,8 @@ The build copies `CNAME` into `dist/`, preserving the custom domain `freevideos.
 ## Static pages
 Standalone pages live in `src/pages/`: the info/legal pages (`about.html`, `contact.html`, `privacy.html`, `report.html`, `terms.html`) plus one page per catalogue sort (`recently-added.html`, `most-popular.html`, `top-rated.html`, `trending-this-week.html`, `trending-this-month.html`, `longest.html`, `shortest.html`). Each sort page loads that sort's videos live from the provider API (24 per page, with a “Load more” button appending further pages in the same sort until the catalogue is exhausted) into a grid of cards mirroring the homepage `VideoCard` (thumbnail with HD/duration badges and hover play overlay, title, views/rating meta, and a save button sharing the app's browser-local saved list) whose cards link to `/watch/<id>/`, and also links into the live catalogue at `/?sort=<value>` (e.g. `trending-this-week.html` → `?sort=top-weekly`). They are wired up in `vite.config.js` (`staticPagesPlugin`):
 
-- share `public/pages.css` for the site's typography, panels, cards and responsive font sizes,
+- share `public/pages.css` for the site's typography, panels, cards and responsive font sizes; it imports the shared carousel styles from `public/video-marquee.css`,
+- sort pages also load `public/marquee.js` for a featured-video carousel above their existing live grid, using the same sort order and catalogue data,
 - served in dev/preview at `/<name>.html` (clean `/<name>` works too),
 - copied verbatim to `dist/` on every `vite build`, before `scripts/generate-seo.mjs` writes the sitemap at the `freevideos.hyper.co.ke` domain (every standalone HTML page is listed; the generated `404.html` error page is excluded),
 - linked from the app footer and from each other's nav. SPA-internal clicks deliberately skip them (full page load), so they also work without JavaScript.

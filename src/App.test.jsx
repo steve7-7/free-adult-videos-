@@ -46,9 +46,24 @@ describe("core discovery flows", () => {
       : { videos: [], total_pages: 1, total_count: 0 });
     render(<App />);
     await screen.findByRole("heading", { name: "Similar listings" });
-    await screen.findByText("Related 0");
-    await userEvent.click(screen.getByRole("button", { name: /Next/ }));
+    await screen.findByRole("heading", { name: "More like this" });
+    expect(await screen.findAllByText("Related 0")).toHaveLength(2);
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
     await waitFor(() => expect(searchVideos).toHaveBeenCalledWith(expect.objectContaining({ query: "BBW", page: 2, perPage: 12 })));
+  });
+
+  it("adds a saved-listings carousel without removing save controls", async () => {
+    sessionStorage.setItem("adult-confirmed", "yes");
+    window.history.replaceState({}, "", "/saved");
+    localStorage.setItem("free-adult-videos-saved", JSON.stringify([
+      sampleVideo,
+      { ...sampleVideo, id: "lmnopqrstuv", title: "Second saved listing" },
+    ]));
+    render(<App />);
+
+    await screen.findByRole("heading", { name: "Your saved videos" });
+    expect(screen.getAllByRole("link", { name: /open details for/i })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /from saved listings/i })).toHaveLength(2);
   });
 
   it("requires age confirmation before loading catalogue data", async () => {
