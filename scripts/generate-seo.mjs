@@ -3,15 +3,16 @@
 //   /category/<slug>/  — top listings per category (unique metadata, JSON-LD ItemList)
 //   /category/         — index hub linking every category
 //   /watch/<id>/       — detail page per unique listing (OG tags, JSON-LD VideoObject)
-// Plus a fresh sitemap.xml (home + static + categories + watch pages) and robots.txt.
+// Plus a fresh sitemap.xml (home + every standalone HTML page + categories + watch pages) and robots.txt.
 // Usage: node scripts/generate-seo.mjs   (runs after `vite build`)
 
-import { mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdir, readdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
+const PAGES_DIR = path.join(ROOT, "src", "pages");
 const BASE = "https://freevideos.hyper.co.ke"; // Site domain (matches CNAME); used for sitemap, canonical and robots.txt URLs.
 const API = "https://www.eporner.com/api/v2";
 
@@ -51,7 +52,21 @@ async function api(pathname, params = {}) {
   return res.json();
 }
 
-const shell = ({ title, description, canonical, image, body }) => `<!doctype html>
+const marqueePlaceholder = ({ videos, query, order }) => {
+  const data = Array.isArray(videos)
+    ? `<script type="application/json" data-marquee-data>${ld(videos)}</script>`
+    : "";
+  return `<div class="video-marquee" data-video-marquee data-query="${esc(query)}" data-order="${esc(order)}" hidden>${data}</div>`;
+};
+
+const shell = ({ title, description, canonical, image, body, marqueeVideos = null, marqueeQuery = "all", marqueeOrder = "most-popular" }) => {
+  const marquee = Array.isArray(marqueeVideos)
+    ? marqueePlaceholder({ videos: marqueeVideos, query: marqueeQuery, order: marqueeOrder })
+    : "";
+  const content = body.includes("</main>")
+    ? body.replace("</main>", `${marquee}\n</main>`)
+    : `${body}${marquee}`;
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -104,19 +119,22 @@ a.pill{cursor:pointer;transition:border-color .15s ease,color .15s ease}
 a.pill:hover{border-color:var(--accent);color:#fff}
 footer.site{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:12px;display:flex;gap:18px;flex-wrap:wrap}
 </style>
+<link rel="stylesheet" href="/pages.css">
+<script src="/marquee.js" defer></script>
 </head>
-<body>
+<body class="static-page">
 <header class="site">
   <a class="brand" href="/">FREE<span> ADULT VIDEOS</span></a>
   <nav class="crumbs"><a href="/">Discover</a> · <a href="/category/">All categories</a></nav>
 </header>
-${body}
+${content}
 <footer class="site">
   <span>Free Adult Videos · 18+ adults only</span>
   <a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a>
 </footer>
 </body>
 </html>`;
+};
 
 const videoCard = (v) => {
   const thumb = v.default_thumb?.src || "";
@@ -176,7 +194,7 @@ async function main() {
     try {
       const d = await api("/video/search/", {
         query: cat.name, page: "1", per_page: "12",
-        order: "most-popular", thumbsize: "big", thumbs: "default",
+        order: "most-popular", thumbsize: "big", thumbs: "default", fields: "categories",
       });
       videos = (d.videos || []).filter((v) => v && v.id && /^[A-Za-z0-9]{11}$/.test(v.id));
     } catch (err) {
@@ -212,9 +230,12 @@ async function main() {
       url: canonical,
       ...(v.views ? { interactionStats: { "@type": "InteractionCounter", interactionType: { "@type": "WatchAction" }, userInteractionCount: Number(v.views) } } : {}),
     };
+    const marqueeVideos = [v, ...[...videoIndex.values()].map((entry) => entry.video).filter((item) => item.id !== v.id)].slice(0, 12);
     const html = shell({
       title, description, canonical,
       image: v.default_thumb?.src,
+      marqueeVideos,
+      marqueeQuery: (Array.isArray(v.categories) ? v.categories[0]?.name : v.categories?.name) || "all",
       body: `<main class="wrap">
 <p><a href="/">← Back to discover</a></p>
 ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${esc(v.title || "Video player")}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></div>` : ""}
@@ -259,6 +280,9 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
     };
     const html = shell({
       title, description, canonical,
+      marqueeVideos: videos,
+      marqueeQuery: cat.name,
+      marqueeOrder: "most-popular",
       body: `<main class="wrap">
 <span class="eyebrow">Keyword-matched hub</span>
 <h1>${esc(cat.name)} listings</h1>
@@ -280,6 +304,8 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
     title: "All Categories — Free Adult Videos",
     description: "Browse every keyword-matched hub on Free Adult Videos, A–Z. These are most-popular keyword matches from a third-party provider, not verified category feeds. 18+.",
     canonical: `${BASE}/category/`,
+    marqueeVideos: [...videoIndex.values()].map((entry) => entry.video),
+    marqueeQuery: "all",
     body: `<main class="wrap">
 <span class="eyebrow">Index</span>
 <h1>All hubs</h1>
@@ -289,9 +315,13 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
   });
   await writeFile(path.join(catDir, "index.html"), indexHtml);
 
-  // 5) sitemap.xml — static + categories + watch pages
+  // 5) sitemap.xml — home + every standalone HTML page + categories + watch pages
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ["/", "/about.html", "/privacy.html", "/terms.html", "/contact.html", "/report.html", "/category/"];
+  const standalonePages = (await readdir(PAGES_DIR))
+    .filter((file) => file.endsWith(".html"))
+    .sort()
+    .map((file) => `/${file}`);
+  const staticPages = ["/", ...standalonePages, "/category/"];
   const urls = [
     ...staticPages.map((p) => ({ loc: `${BASE}${p}`, priority: p === "/" ? "1.0" : "0.5", freq: "monthly" })),
     ...generated.map((g) => ({ loc: `${BASE}/category/${g.slug}/`, priority: "0.7", freq: "weekly" })),

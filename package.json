@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
-    "build": "vite build && node scripts/generate-seo.mjs && cp dist/index.html dist/404.html",
+    "build": "vite build && node scripts/generate-seo.mjs && cp CNAME dist/CNAME && cp dist/index.html dist/404.html",
     "seo": "node scripts/generate-seo.mjs",
     "preview": "vite preview"
   },

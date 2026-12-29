@@ -56,6 +56,14 @@ describe("static pages in src/pages", () => {
       expect(new URL(canonical[1]).pathname).toBe(`/${file}`);
     }
   });
+
+  it("uses the shared site design system", () => {
+    for (const file of pageFiles()) {
+      const html = fs.readFileSync(path.join(PAGES_DIR, file), "utf8");
+      expect(html, `${file} missing shared stylesheet`).toContain('<link rel="stylesheet" href="/pages.css">');
+      expect(html, `${file} missing static-page scope`).toContain('<body class="static-page">');
+    }
+  });
 });
 
 describe("catalogue sort pages in src/pages", () => {
@@ -90,6 +98,14 @@ describe("catalogue sort pages in src/pages", () => {
     expect(html).toContain("page: String(page)");
     expect(html).toContain("currentPage + 1");
     expect(html).toContain("seenIds");
+  });
+
+  it.each(SORT_PAGES)("%s.html includes a carousel using the same sort", (slug, label, sort) => {
+    const html = fs.readFileSync(path.join(PAGES_DIR, `${slug}.html`), "utf8");
+    expect(html).toContain('<script src="/marquee.js" defer></script>');
+    expect(html).toContain('class="video-marquee" data-video-marquee');
+    expect(html).toContain(`data-order="${sort}"`);
+    expect(html.indexOf("data-video-marquee")).toBeLessThan(html.indexOf('id="video-grid"'));
   });
 
   it.each(SORT_PAGES.map(([slug]) => [slug]))(
