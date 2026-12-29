@@ -1,7 +1,8 @@
-// GitHub Pages build calls the provider's API directly from the browser —
-// it sends `access-control-allow-origin: *`, so no server-side proxy is needed.
-// (api/catalogue.js remains for local preview parity, but nothing in the app uses it.)
+// Browser API client shared by the React app and the standalone catalogue
+// directory. The categories request prefers the same-origin serverless/dev
+// bridge when available, then falls back to the provider for GitHub Pages.
 const API_BASE = "https://www.eporner.com/api/v2";
+const CATALOGUE_BRIDGE = "/api/catalogue";
 
 async function get(path, params = {}) {
   const query = new URLSearchParams({ format: "json" });
@@ -37,8 +38,22 @@ export function searchVideos({ query = "all", page = 1, perPage = 24, order = "l
   });
 }
 
-export function getCategories() {
-  return get("/categories/");
+export async function getCategories() {
+  const query = new URLSearchParams({ action: "categories", format: "json" });
+  try {
+    const response = await fetch(`${CATALOGUE_BRIDGE}?${query.toString()}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error("The catalogue bridge is unavailable.");
+    const data = await response.json().catch(() => null);
+    if (!data || typeof data !== "object") throw new Error("The catalogue bridge returned an unreadable response.");
+    return data;
+  } catch {
+    // GitHub Pages has no serverless function. Its SPA fallback can also return
+    // HTML with a 200 status, so validate the JSON before using the bridge.
+    return get("/categories/");
+  }
 }
 
 export async function getVideoById(id) {

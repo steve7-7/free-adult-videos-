@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Browse the Free Adult Videos catalogue sorted by trending this week: listings popular during the current week first, using the provider's weekly trending order. 18+ adults only."><meta name="robots" content="index,follow">
+<meta name="description" content="Browse the Free Adult Videos catalogue sorted by trending this week: listings popular during the current week first, using the provider's weekly trending order. 18+ adults only."><meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="rating" content="adult">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free Adult Videos">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Trending this week | Free Adult Videos">
+<meta property="og:description" content="Browse the Free Adult Videos catalogue sorted by trending this week: listings popular during the current week first, using the provider's weekly trending order. 18+ adults only.">
+<meta property="og:url" content="https://freevideos.hyper.co.ke/trending-this-week.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trending this week | Free Adult Videos">
+<meta name="twitter:description" content="Browse the Free Adult Videos catalogue sorted by trending this week: listings popular during the current week first, using the provider's weekly trending order. 18+ adults only.">
 <meta name="theme-color" content="#111016">
 <title>Trending this week | Free Adult Videos</title>
 <link rel="canonical" href="https://freevideos.hyper.co.ke/trending-this-week.html">
@@ -45,13 +55,14 @@ small{color:var(--muted)}
 </style>
 <link rel="stylesheet" href="/pages.css">
 <script src="/marquee.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Trending this week | Free Adult Videos","description":"Browse the Free Adult Videos catalogue sorted by trending this week: listings popular during the current week first, using the provider's weekly trending order. 18+ adults only.","url":"https://freevideos.hyper.co.ke/trending-this-week.html","isPartOf":{"@type":"WebSite","name":"Free Adult Videos","url":"https://freevideos.hyper.co.ke/homepage.html"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://freevideos.hyper.co.ke/homepage.html"},{"@type":"ListItem","position":2,"name":"Trending this week | Free Adult Videos","item":"https://freevideos.hyper.co.ke/trending-this-week.html"}]}}</script>
 </head>
 <body class="static-page">
-<header><a class="brand" href="/">FREE<span> ADULT VIDEOS</span></a><nav><a href="/">Discover</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a></nav>
+<header><a class="brand" href="/homepage.html">FREE<span> ADULT VIDEOS</span></a><nav><a href="/homepage.html">Discover</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a></nav>
 </header>
 <main><span class="eyebrow">CATALOGUE SORT</span><h1>Trending this week</h1>
 <p>Browse the catalogue with its listings sorted by <strong>trending this week</strong> — listings popular during the current week first, using the provider's weekly trending order. The videos below load live from the provider's catalogue — select any video to open its listing page.</p>
-<div class="panel"><strong>View Trending this week listings</strong><p><a href="/?sort=top-weekly">Browse the live catalogue sorted by trending this week →</a></p><p>Use the catalogue's sort control to switch ordering at any time, and search or filter by duration without leaving the page.</p></div>
+<div class="panel"><strong>View Trending this week listings</strong><p><a href="/homepage.html?sort=top-weekly">Browse the live catalogue sorted by trending this week →</a></p><p>Use the catalogue's sort control to switch ordering at any time, and search or filter by duration without leaving the page.</p></div>
 <div class="video-marquee" data-video-marquee data-query="all" data-order="top-weekly" hidden></div>
 <h2 id="videos-heading">Trending this week videos</h2>
 <p><small>18+ adults only. Select a video to open its listing page.</small></p>
@@ -60,13 +71,13 @@ small{color:var(--muted)}
 </div>
 <p id="load-more-status" class="video-status" aria-live="polite"></p>
 <p><button id="load-more-videos" type="button" hidden>Load more videos</button></p>
-<p><a href="/?sort=top-weekly">View all Trending this week listings in the catalogue →</a></p>
-<noscript><p>JavaScript is needed to load videos on this page. <a href="/?sort=top-weekly">Browse the live catalogue sorted by trending this week</a> instead.</p></noscript>
+<p><a href="/homepage.html?sort=top-weekly">View all Trending this week listings in the catalogue →</a></p>
+<noscript><p>JavaScript is needed to load videos on this page. <a href="/homepage.html?sort=top-weekly">Browse the live catalogue sorted by trending this week</a> instead.</p></noscript>
 <h2>About this sort</h2><p>Sorting is applied by the upstream provider at request time, so the order reflects the provider's metadata (dates, views, ratings or durations) rather than a ranking made by Free Adult Videos. Listings, thumbnails and ordering may change as the catalogue updates.</p>
 <h2>Other sorts</h2><p><a href="/recently-added.html">Recently added</a> · <a href="/most-popular.html">Most popular</a> · <a href="/top-rated.html">Top rated</a> · <a href="/trending-this-month.html">Trending this month</a> · <a href="/longest.html">Longest</a> · <a href="/shortest.html">Shortest</a></p>
 <div class="notice">18+ adults only. Only access lawful material involving consenting adults. Concerns about a listing? <a href="/report.html">Report content</a>.</div>
 </main>
-<footer>Free Adult Videos · Independent catalogue interface · <a href="/">Return to discover</a>
+<footer>Free Adult Videos · Independent catalogue interface · <a href="/homepage.html">Return to discover</a>
 </footer>
 <script>
 (function () {
@@ -251,7 +262,7 @@ small{color:var(--muted)}
     msg.className = "video-status";
     msg.textContent = "Videos could not be loaded here right now. ";
     var catalogue = document.createElement("a");
-    catalogue.href = "/?sort=" + encodeURIComponent(sort);
+    catalogue.href = "/homepage.html?sort=" + encodeURIComponent(sort);
     catalogue.textContent = "Try the live catalogue";
     msg.appendChild(catalogue);
     msg.appendChild(document.createTextNode(" · "));

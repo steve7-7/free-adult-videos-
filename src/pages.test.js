@@ -34,6 +34,31 @@ describe("static pages in src/pages", () => {
     for (const slug of EXPECTED_PAGES) expect(slugs).toContain(slug);
   });
 
+  it("includes a working performer profiles page", () => {
+    const html = fs.readFileSync(path.join(PAGES_DIR, "profile.html"), "utf8");
+    expect(html).toContain('href="/homepage.html"');
+    expect(html).toContain('href="/performers.html"');
+    expect(html).toContain('<title>Performer profiles | Free Adult Videos</title>');
+    expect(html).toContain('id="profile-content"');
+    expect(html).toContain('src="/profile.js"');
+    expect(html).toContain("profile-list-content");
+    expect(html).toContain('id="profile-category-list"');
+    expect(html).toContain('id="profile-category-search"');
+    expect(html).toContain('id="retry-profile-categories"');
+  });
+
+  it("includes a searchable standalone categories directory", () => {
+    const html = fs.readFileSync(path.join(PAGES_DIR, "categories.html"), "utf8");
+    expect(html).toContain('<title>Categories | Free Adult Videos</title>');
+    expect(html).toContain('href="/homepage.html"');
+    expect(html).toContain('href="/category/"');
+    expect(html).toContain('id="category-grid"');
+    expect(html).toContain('type="module"');
+    expect(html).toContain('import { getCategories } from "/src/api.js"');
+    expect(html).toContain("/api/catalogue?action=categories");
+    expect(html).toContain("category-grid-content");
+  });
+
   it.each(EXPECTED_PAGES.map((slug) => [slug]))(
     "%s.html is a complete standalone page",
     (slug) => {
@@ -41,7 +66,7 @@ describe("static pages in src/pages", () => {
       expect(html).toContain("<!doctype html>");
       expect(html).toMatch(/<title>[^<]+Free Adult Videos<\/title>/);
       // Back to the app, and cross-linked to the other static pages.
-      expect(html).toContain('href="/"');
+      expect(html).toContain('href="/homepage.html"');
       for (const other of EXPECTED_PAGES) {
         expect(html).toContain(`href="/${other}.html"`);
       }
@@ -54,6 +79,16 @@ describe("static pages in src/pages", () => {
       const canonical = html.match(/<link rel="canonical" href="([^"]+)">/);
       expect(canonical, `${file} missing canonical`).toBeTruthy();
       expect(new URL(canonical[1]).pathname).toBe(`/${file}`);
+    }
+  });
+
+  it("declares indexable robots, social, and structured-data metadata", () => {
+    for (const file of pageFiles()) {
+      const html = fs.readFileSync(path.join(PAGES_DIR, file), "utf8");
+      expect(html, `${file} missing indexable robots directive`).toContain('<meta name="robots" content="index,follow,max-image-preview:large">');
+      expect(html, `${file} missing Open Graph metadata`).toContain('property="og:title"');
+      expect(html, `${file} missing Twitter metadata`).toContain('name="twitter:card"');
+      expect(html, `${file} missing structured data`).toContain('type="application/ld+json"');
     }
   });
 
@@ -73,8 +108,8 @@ describe("catalogue sort pages in src/pages", () => {
     expect(html).toContain(`<title>${label} | Free Adult Videos</title>`);
     expect(html).toContain(`<h1>${label}</h1>`);
     // Into the SPA catalogue with this sort applied, and back via the brand.
-    expect(html).toContain(`href="/?sort=${sort}"`);
-    expect(html).toContain('href="/"');
+    expect(html).toContain(`href="/homepage.html?sort=${sort}"`);
+    expect(html).toContain('href="/homepage.html"');
     // Cross-linked to every other sort page.
     for (const [otherSlug] of SORT_PAGES) {
       if (otherSlug !== slug) expect(html).toContain(`href="/${otherSlug}.html"`);
@@ -138,4 +173,34 @@ describe("catalogue sort pages in src/pages", () => {
       expect(html).not.toContain("video-card-body");
     },
   );
+});
+
+describe("standalone homepage template", () => {
+  const html = fs.readFileSync(path.join(PAGES_DIR, "homepage.html"), "utf8");
+
+  it("keeps every prerender marker and uses the vanilla assets instead of the SPA shell", () => {
+    for (const marker of [
+      "<!-- home-quick-categories -->", "<!-- /home-quick-categories -->",
+      "<!-- home-picker-categories -->", "<!-- /home-picker-categories -->",
+      "<!-- home-videos -->", "<!-- /home-videos -->",
+      "<!-- home-marquee -->", "<!-- /home-marquee -->",
+    ]) expect(html).toContain(marker);
+    expect(html).toContain('<link rel="stylesheet" href="/homepage.css">');
+    expect(html).toContain('<script src="/homepage.js" defer></script>');
+    expect(html).toContain("data-homepage-data");
+    expect(html).not.toContain('<div id="root"></div>');
+    expect(html).not.toContain("/src/main.jsx");
+    expect(html).not.toContain("/assets/index-");
+  });
+
+  it("includes the catalogue controls and accessible dialog/state hooks", () => {
+    for (const id of [
+      "homepage-search-form", "homepage-query", "homepage-order", "open-category-picker",
+      "category-picker", "category-search", "video-grid", "homepage-loading", "homepage-empty",
+      "homepage-error", "retry-search", "pagination", "previous-page", "next-page",
+    ]) expect(html).toContain(`id="${id}"`);
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('aria-live="polite"');
+  });
 });
