@@ -81,6 +81,11 @@ function staticPagesPlugin() {
             fs.copyFileSync(path.join(PAGES_DIR, entry), path.join(outDir, entry));
           }
         }
+        // categories.html imports the same browser API client as the React app.
+        // Vite serves /src/api.js in dev; mirror it into dist for static hosts.
+        const apiModuleDir = path.join(outDir, "src");
+        fs.mkdirSync(apiModuleDir, { recursive: true });
+        fs.copyFileSync(path.join(ROOT, "src", "api.js"), path.join(apiModuleDir, "api.js"));
       } catch (error) {
         console.warn(`static-pages: could not copy src/pages to dist/ (${error.message})`);
       }

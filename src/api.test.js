@@ -1,7 +1,49 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { searchVideos } from "./api";
+import { getCategories, searchVideos } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe("getCategories", () => {
+  it("uses the same-origin catalogue bridge when it is available", async () => {
+    const payload = { categories: [{ name: "Outdoor", slug: "outdoor" }] };
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => payload,
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getCategories()).resolves.toEqual(payload);
+    const url = new URL(fetchMock.mock.calls[0][0], "https://example.test");
+    expect(url.pathname).toBe("/api/catalogue");
+    expect(url.searchParams.get("action")).toBe("categories");
+    expect(url.searchParams.get("format")).toBe("json");
+  });
+
+  it("falls back to the provider when the bridge is unavailable", async () => {
+    const payload = { categories: [{ name: "Outdoor", slug: "outdoor" }] };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({}) })
+      .mockResolvedValueOnce({ ok: true, json: async () => payload });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getCategories()).resolves.toEqual(payload);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const directUrl = new URL(fetchMock.mock.calls[1][0]);
+    expect(directUrl.pathname).toBe("/api/v2/categories/");
+    expect(directUrl.searchParams.get("format")).toBe("json");
+  });
+
+  it("falls back when a static host returns HTML instead of bridge JSON", async () => {
+    const payload = { categories: [] };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => null })
+      .mockResolvedValueOnce({ ok: true, json: async () => payload });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getCategories()).resolves.toEqual(payload);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("searchVideos", () => {
   it("encodes search, sorting, pagination and duration filters for the API", async () => {

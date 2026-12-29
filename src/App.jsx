@@ -4,7 +4,8 @@ import {
   Menu, X, ShieldCheck, ArrowLeft, Heart, Users, ExternalLink,
   Eye, CalendarDays, Film, BookmarkCheck, LayoutGrid
 } from "lucide-react";
-import { searchVideos, getVideoById, getPerformers } from "./api";
+import { searchVideos, getVideoById, getPerformers, getCategories } from "./api";
+import CategoryPanel from "./CategoryPanel";
 import VideoMarquee from "./VideoMarquee";
 
 const compact = (n = 0) => Intl.NumberFormat("en", { notation: n >= 10000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(Number(n) || 0);
@@ -185,10 +186,40 @@ function performerProfileHref(performer) {
   return `/profile.html?performer=${encodeURIComponent(key)}`;
 }
 
-function PerformersPage() {
+function PerformersPage({ onBrowseCategory, onBrowseAllCategories }) {
   const [items,setItems]=useState([]),[page,setPage]=useState(1),[totalPages,setTotalPages]=useState(1),[loading,setLoading]=useState(true),[error,setError]=useState("");
+  const [categories,setCategories]=useState([]);
+  const [categoriesLoading,setCategoriesLoading]=useState(true);
+  const [categoriesError,setCategoriesError]=useState("");
+  const [categoryRetry,setCategoryRetry]=useState(0);
   useEffect(()=>{let active=true;setLoading(true);getPerformers({page,perPage:36}).then(d=>{if(active){setItems(d.pornstars||[]);setTotalPages(d.total_pages||1);}}).catch(e=>active&&setError(e.message)).finally(()=>active&&setLoading(false));return()=>{active=false;};},[page]);
+
+  useEffect(()=>{
+    let active=true;
+    setCategoriesLoading(true);
+    setCategoriesError("");
+    getCategories().then(data=>{
+      if(!active)return;
+      const next=Array.isArray(data.categories)?data.categories:[];
+      setCategories(next);
+      if(!next.length)setCategoriesError("No categories were returned by the catalogue.");
+    }).catch(error=>{
+      if(active)setCategoriesError(error.message||"Categories could not be loaded.");
+    }).finally(()=>{
+      if(active)setCategoriesLoading(false);
+    });
+    return()=>{active=false;};
+  },[categoryRetry]);
+
   return <main className="directory-page"><div className="section-heading"><div><span className="eyebrow">DIRECTORY</span><h1>Performers</h1><p className="subtle">Browse the public performer index returned by the API.</p></div></div>
+    <CategoryPanel
+      categories={categories}
+      error={categoriesError}
+      onRetry={()=>setCategoryRetry(value=>value+1)}
+      onBrowse={onBrowseCategory}
+      onBrowseAll={onBrowseAllCategories}
+      isLoading={()=>categoriesLoading}
+    />
     {error&&<div className="error-panel">{error}</div>}
     {loading?<div className="loading-grid">{Array.from({length:12}).map((_,i)=><div className="skeleton" key={i}><div/><span/></div>)}</div>:<div className="performer-grid">{items.map(p=><a className="performer-card" key={p.id ?? p.name} href={performerProfileHref(p)}><span className="performer-avatar"><Users/></span><strong>{p.name}</strong><small>{compact(p.videos)} listings · {compact(p.photos)} photos</small><ChevronRight size={13}/></a>)}</div>}
     <div className="pagination"><button disabled={page<=1||loading} onClick={()=>setPage(p=>p-1)}><ChevronLeft size={17}/> Previous</button><span>Page <b>{page}</b> of {totalPages}</span><button disabled={page>=totalPages||loading} onClick={()=>setPage(p=>p+1)}>Next <ChevronRight size={17}/></button></div>
@@ -299,7 +330,7 @@ export default function App() {
   return <div className="app-shell">
     <Header mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} query={query} setQuery={setQuery} submitSearch={submitSearch} savedCount={saved.length}/>
     {route.page==="video"&&<VideoDetail id={route.id} savedIds={savedIds} toggleSave={toggleSave}/>}
-    {route.page==="performers"&&<PerformersPage/>}
+    {route.page==="performers"&&<PerformersPage onBrowseCategory={navigateToStandaloneHome} onBrowseAllCategories={navigateToStandaloneHome}/>}
     {route.page==="saved"&&<SavedPage saved={saved} savedIds={savedIds} toggleSave={toggleSave}/>}
     {route.page==="not-found"&&<NotFoundPage/>}
     <footer><a className="footer-brand" href={HOME_PATH}>FREE<span> ADULT VIDEOS</span></a><span>Independent discovery interface · Metadata supplied by Eporner API</span><div><a href="/categories.html">All categories</a><a href="/about.html">Safety</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a><a href="/recently-added.html">Recently added</a><a href="/most-popular.html">Most popular</a><a href="/top-rated.html">Top rated</a><a href="/trending-this-week.html">Trending this week</a><a href="/trending-this-month.html">Trending this month</a><a href="/longest.html">Longest</a><a href="/shortest.html">Shortest</a><a href="https://www.eporner.com/api/v2/#terms" target="_blank" rel="noreferrer">API terms</a></div></footer>

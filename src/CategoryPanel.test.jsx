@@ -93,4 +93,9 @@ describe("category browser", () => {
     expect(onBrowseAll).toHaveBeenCalledOnce();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("supports the loading callback used by performer pages", () => {
+    render(<CategoryPanel categories={categories} isLoading={() => true} onBrowse={vi.fn()} />);
+    expect(screen.getAllByRole("img", { name: "Loading clips" }).length).toBeGreaterThan(0);
+  });
 });

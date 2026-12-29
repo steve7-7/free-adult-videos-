@@ -3,12 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
-import { getPerformers, getVideoById, searchVideos } from "./api";
+import { getCategories, getPerformers, getVideoById, searchVideos } from "./api";
 
 vi.mock("./api", () => ({
   searchVideos: vi.fn(),
   getVideoById: vi.fn(),
   getPerformers: vi.fn(),
+  getCategories: vi.fn(),
 }));
 
 const sampleVideo = {
@@ -24,6 +25,7 @@ beforeEach(() => {
   searchVideos.mockResolvedValue({ videos: [sampleVideo], total_pages: 1, total_count: 1 });
   getVideoById.mockResolvedValue(sampleVideo);
   getPerformers.mockResolvedValue({ pornstars: [], total_pages: 1 });
+  getCategories.mockResolvedValue({ categories: [{ id: "outdoor", name: "Outdoor", videos: 12 }] });
 });
 
 afterEach(() => {
@@ -87,9 +89,11 @@ describe("remaining SPA routes", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Adults only" })).toBeTruthy();
     expect(getPerformers).not.toHaveBeenCalled();
+    expect(getCategories).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "I am 18 or older" }));
     await screen.findByRole("heading", { name: "Performers" });
     expect(getPerformers).toHaveBeenCalled();
+    expect(getCategories).toHaveBeenCalled();
   });
 
   it("keeps the public performers HTML page indexable with its own canonical", async () => {
@@ -113,6 +117,34 @@ describe("remaining SPA routes", () => {
     const card = await screen.findByRole("link", { name: /Sample Performer/ });
     expect(card.getAttribute("href")).toBe("/profile.html?performer=performer-1");
     expect(card.getAttribute("target")).toBeNull();
+  });
+
+  it("wires category browsing into the performers page", async () => {
+    sessionStorage.setItem("adult-confirmed", "yes");
+    const { assign } = stubLocation("/performers.html");
+    const user = userEvent.setup();
+    render(<App />);
+
+    const category = await screen.findByRole("button", { name: "Browse Outdoor" });
+    await user.click(category);
+    expect(assign).toHaveBeenCalledWith("/homepage.html?q=Outdoor");
+
+    await user.click(screen.getByRole("button", { name: "Browse all videos" }));
+    expect(assign).toHaveBeenCalledWith("/homepage.html");
+  });
+
+  it("retries category loading without affecting performer pagination", async () => {
+    sessionStorage.setItem("adult-confirmed", "yes");
+    window.history.replaceState({}, "", "/performers.html");
+    getCategories.mockRejectedValueOnce(new Error("Categories unavailable"));
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText(/Categories unavailable/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("button", { name: "Browse Outdoor" })).toBeTruthy();
+    expect(getCategories).toHaveBeenCalledTimes(2);
+    expect(getPerformers).toHaveBeenCalledWith({ page: 1, perPage: 36 });
   });
 
   it("keeps the old performers route as an alias of performers.html", async () => {

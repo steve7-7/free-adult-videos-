@@ -42,6 +42,9 @@ describe("static pages in src/pages", () => {
     expect(html).toContain('id="profile-content"');
     expect(html).toContain('src="/profile.js"');
     expect(html).toContain("profile-list-content");
+    expect(html).toContain('id="profile-category-list"');
+    expect(html).toContain('id="profile-category-search"');
+    expect(html).toContain('id="retry-profile-categories"');
   });
 
   it("includes a searchable standalone categories directory", () => {
@@ -50,7 +53,9 @@ describe("static pages in src/pages", () => {
     expect(html).toContain('href="/homepage.html"');
     expect(html).toContain('href="/category/"');
     expect(html).toContain('id="category-grid"');
-    expect(html).toContain("https://www.eporner.com/api/v2/categories/?format=json");
+    expect(html).toContain('type="module"');
+    expect(html).toContain('import { getCategories } from "/src/api.js"');
+    expect(html).toContain("/api/catalogue?action=categories");
     expect(html).toContain("category-grid-content");
   });
 

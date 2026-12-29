@@ -54,7 +54,9 @@ input{display:block;width:100%;padding:12px;margin:7px 0 15px;background:#100f15
 </main>
 <footer>Free Adult Videos · Independent catalogue interface · <a href="/homepage.html">Return to discover</a> · <a href="/performers.html">Performers</a> · <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/contact.html">Contact</a>
 </footer>
-<script>
+<script type="module">
+import { getCategories } from "/src/api.js";
+
 (function () {
   "use strict";
   var grid = document.getElementById("category-grid");
@@ -124,13 +126,9 @@ input{display:block;width:100%;padding:12px;margin:7px 0 15px;background:#100f15
   renderCategories(search.value);
   search.addEventListener("input", function () { renderCategories(search.value); });
 
-  fetch("https://www.eporner.com/api/v2/categories/?format=json", {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(15000)
-  }).then(function (response) {
-    if (!response.ok) throw new Error("Category request failed");
-    return response.json();
-  }).then(function (data) {
+  // getCategories() uses /api/catalogue?action=categories when the serverless
+  // or dev bridge is available, with a direct-provider fallback for GitHub Pages.
+  getCategories().then(function (data) {
     var live = (Array.isArray(data.categories) ? data.categories : []).filter(function (category) {
       return category && category.name && category.slug && !["teens", "teen"].includes(String(category.slug).toLowerCase());
     });

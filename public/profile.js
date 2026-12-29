@@ -7,6 +7,21 @@
   var intro = document.getElementById("profile-intro");
   if (!content || !status) return;
 
+  var HOME = "/homepage.html";
+  var CATEGORY_API = "https://www.eporner.com/api/v2/categories/";
+  var FALLBACK_CATEGORIES = [
+    { name: "Popular", slug: "popular" },
+    { name: "Trending", slug: "trending" },
+    { name: "Recently Added", slug: "recently-added" },
+    { name: "Top Rated", slug: "top-rated" }
+  ];
+  var categoryList = document.getElementById("profile-category-list");
+  var categorySearch = document.getElementById("profile-category-search");
+  var categoryStatus = document.getElementById("profile-category-status");
+  var categoryEmpty = document.getElementById("profile-category-empty");
+  var retryCategories = document.getElementById("retry-profile-categories");
+  var categoryState = { items: FALLBACK_CATEGORIES.slice() };
+
   function element(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -20,6 +35,116 @@
       notation: number >= 10000 ? "compact" : "standard",
       maximumFractionDigits: 1
     }).format(number);
+  }
+
+  function normalizeCategories(values) {
+    var map = new Map();
+    (Array.isArray(values) ? values : []).forEach(function (category) {
+      if (!category || typeof category !== "object") return;
+      var name = String(category.name || "").trim().replace(/^#/, "");
+      var slug = String(category.slug || "").trim();
+      if (!name || ["teen", "teens"].includes(slug.toLowerCase()) || ["teen", "teens"].includes(name.toLowerCase())) return;
+      var key = name.toLowerCase();
+      var previous = map.get(key) || {};
+      var rawCount = category.count
+        ?? (Array.isArray(category.videos) ? category.videos.length : category.videos)
+        ?? category.video_count
+        ?? category.videos_count
+        ?? category.total_videos
+        ?? category.total_count
+        ?? category.total
+        ?? previous.count;
+      map.set(key, {
+        id: category.id || previous.id || key,
+        name: name,
+        slug: slug || previous.slug || key,
+        count: Math.max(Number(rawCount) || 0, Number(previous.count) || 0)
+      });
+    });
+    return Array.from(map.values());
+  }
+
+  function categoryHref(name) {
+    return HOME + "?" + new URLSearchParams({ q: name }).toString();
+  }
+
+  function categoryLabel(category) {
+    var name = String(category.name || "Featured").trim().replace(/^#/, "");
+    var label = element("span", "category-label");
+    var letter = element("span", "category-letter", name.charAt(0).toUpperCase() || "?");
+    letter.setAttribute("aria-hidden", "true");
+    label.appendChild(letter);
+    label.appendChild(element("span", "category-item-name", "#" + name));
+    return label;
+  }
+
+  function makeCategoryLink(category) {
+    var link = element("a", "profile-category-link");
+    link.href = categoryHref(category.name);
+    link.dataset.category = category.name;
+    link.setAttribute("aria-label", "Browse " + category.name);
+    link.appendChild(categoryLabel(category));
+    if (category.count > 0) link.appendChild(element("span", "category-count", compact(category.count)));
+    return link;
+  }
+
+  function filterCategories(term) {
+    if (!categoryList) return;
+    var normalized = String(term || "").trim().toLowerCase().replace(/[\s-]+/g, "");
+    var visible = 0;
+    categoryList.querySelectorAll("[data-category]").forEach(function (link) {
+      var match = !normalized || String(link.dataset.category || "").toLowerCase().replace(/[\s-]+/g, "").includes(normalized);
+      link.hidden = !match;
+      if (match) visible += 1;
+    });
+    if (categoryEmpty) {
+      categoryEmpty.hidden = !normalized || visible > 0;
+      categoryEmpty.textContent = "No category matches “" + String(term || "").trim() + "”.";
+    }
+  }
+
+  function renderCategories() {
+    if (!categoryList) return;
+    var normalized = normalizeCategories(categoryState.items);
+    var items = normalized.length ? normalized : normalizeCategories(FALLBACK_CATEGORIES);
+    categoryState.items = items;
+    categoryList.replaceChildren();
+    items.forEach(function (category) { categoryList.appendChild(makeCategoryLink(category)); });
+    filterCategories(categorySearch ? categorySearch.value : "");
+  }
+
+  async function fetchCategories() {
+    if (!categoryList) return;
+    if (retryCategories) retryCategories.hidden = true;
+    if (categoryStatus) categoryStatus.textContent = "Loading categories…";
+    var query = new URLSearchParams({ format: "json" });
+    var options = { headers: { Accept: "application/json" } };
+    if (window.AbortSignal && typeof window.AbortSignal.timeout === "function") {
+      options.signal = window.AbortSignal.timeout(15000);
+    }
+    try {
+      var response = await fetch(CATEGORY_API + "?" + query.toString(), options);
+      if (!response.ok) throw new Error("Category request failed");
+      var data = await response.json();
+      var normalized = normalizeCategories(data.categories);
+      if (!normalized.length) throw new Error("No categories returned");
+      categoryState.items = normalized;
+      renderCategories();
+      if (categoryStatus) categoryStatus.textContent = categoryState.items.length + " categories available.";
+    } catch (error) {
+      categoryState.items = FALLBACK_CATEGORIES.slice();
+      renderCategories();
+      if (categoryStatus) categoryStatus.textContent = "Live categories are unavailable. Showing available topics.";
+      if (retryCategories) retryCategories.hidden = false;
+    }
+  }
+
+  function initializeCategoryBrowser() {
+    if (!categoryList || !categorySearch) return;
+    renderCategories();
+    categorySearch.addEventListener("input", function () { filterCategories(categorySearch.value); });
+    if (retryCategories) retryCategories.addEventListener("click", fetchCategories);
+    fetchCategories();
   }
 
   function performerKey(performer) {
@@ -174,5 +299,6 @@
     }
   }
 
+  initializeCategoryBrowser();
   loadPerformers();
 })();
