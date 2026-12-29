@@ -1,4 +1,8 @@
-# AfterDark — Eporner API v2 discovery interface
+# Free Adult Videos — Eporner API v2 discovery interface
+
+Named after the GitHub repository `steve7-7/free-adult-videos-` (display name drops the trailing hyphen).
+
+> Domain note: the site is served at `https://freevideos.hyper.co.ke` (matches `CNAME`). Sitemap URLs, canonical/`og:url` values, and `BASE` in `scripts/generate-seo.mjs` all use that domain — keep them in sync if the domain ever changes. (The legacy `afterdark-saved` localStorage fallback in the saved-listings code is unrelated to URLs and only preserves existing saves.)
 
 Responsive React + Vite front end using the supplied Eporner API v2 OpenAPI description.
 
@@ -21,6 +25,15 @@ Build and preview:
 npm run build
 npm run preview
 ```
+
+## Static pages
+Standalone pages live in `src/pages/`: the info/legal pages (`about.html`, `contact.html`, `privacy.html`, `report.html`, `terms.html`) plus one page per catalogue sort (`recently-added.html`, `most-popular.html`, `top-rated.html`, `trending-this-week.html`, `trending-this-month.html`, `longest.html`, `shortest.html`). Each sort page loads that sort's videos live from the provider API (24 per page, with a “Load more” button appending further pages in the same sort until the catalogue is exhausted) into a grid of cards mirroring the homepage `VideoCard` (thumbnail with HD/duration badges and hover play overlay, title, views/rating meta, and a save button sharing the app's browser-local saved list) whose cards link to `/watch/<id>/`, and also links into the live catalogue at `/?sort=<value>` (e.g. `trending-this-week.html` → `?sort=top-weekly`). They are wired up in `vite.config.js` (`staticPagesPlugin`):
+
+- served in dev/preview at `/<name>.html` (clean `/<name>` works too),
+- copied verbatim to `dist/` on every `vite build`, before `scripts/generate-seo.mjs` writes the sitemap at the `freevideos.hyper.co.ke` domain (the info pages are listed in that sitemap; the sort pages deliberately are not),
+- linked from the app footer and from each other's nav. SPA-internal clicks deliberately skip them (full page load), so they also work without JavaScript.
+
+Edit the `.html` files directly to change them; keep each page's `<link rel="canonical">` pointing at its own `/<name>.html` URL (`src/pages.test.js` checks this). Placeholder contact/legal details in these templates still need replacing before launch.
 
 ## API methods used
 - `GET /video/search/`

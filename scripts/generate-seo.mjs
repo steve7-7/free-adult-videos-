@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
-const BASE = "https://afterdark.hper.co.ke"; // placeholder, swap for the real domain
+const BASE = "https://freevideos.hyper.co.ke"; // Site domain (matches CNAME); used for sitemap, canonical and robots.txt URLs.
 const API = "https://www.eporner.com/api/v2";
 
 // Excluded from generated crawlable pages (age-ambiguous term, even though 18+ only).
@@ -63,7 +63,7 @@ const shell = ({ title, description, canonical, image, body }) => `<!doctype htm
 <meta name="theme-color" content="#111016">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="video.other">
-<meta property="og:site_name" content="AfterDark">
+<meta property="og:site_name" content="Free Adult Videos">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
@@ -107,12 +107,12 @@ footer.site{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mut
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="/">AFTER<span>DARK</span></a>
+  <a class="brand" href="/">FREE<span> ADULT VIDEOS</span></a>
   <nav class="crumbs"><a href="/">Discover</a> · <a href="/category/">All categories</a></nav>
 </header>
 ${body}
 <footer class="site">
-  <span>AfterDark · 18+ adults only</span>
+  <span>Free Adult Videos · 18+ adults only</span>
   <a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a>
 </footer>
 </body>
@@ -195,7 +195,7 @@ async function main() {
   let watchWritten = 0;
   await mapConcurrent([...videoIndex.values()], 8, async ({ video: v, cats }) => {
     const canonical = watchUrl(v.id);
-    const title = `${v.title || "Untitled"} — AfterDark`;
+    const title = `${v.title || "Untitled"} — Free Adult Videos`;
     const kw = String(v.keywords || "").split(",").map((s) => s.trim()).filter(Boolean);
     const description = `${v.title || "Listing"}. ${compact(v.views)} views${v.length_min ? ` · ${v.length_min}` : ""}. Adults only, 18+.`.slice(0, 190);
     const uploadDate = String(v.added || "").slice(0, 10) || undefined;
@@ -245,8 +245,8 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
   for (const cat of categories) {
     const videos = byCategory.get(cat.slug) || [];
     const canonical = `${BASE}/category/${cat.slug}/`;
-    const title = `${cat.name} Videos — AfterDark`;
-    const description = `Keyword-matched “${cat.name}” listings on AfterDark: the provider's most-watched results for that tag, not a verified category feed. 18+.`;
+    const title = `${cat.name} Videos — Free Adult Videos`;
+    const description = `Keyword-matched “${cat.name}” listings on Free Adult Videos: the provider's most-watched results for that tag, not a verified category feed. 18+.`;
     const itemList = {
       "@context": "https://schema.org",
       "@type": "ItemList",
@@ -262,7 +262,7 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
       body: `<main class="wrap">
 <span class="eyebrow">Keyword-matched hub</span>
 <h1>${esc(cat.name)} listings</h1>
-<p class="sub">AfterDark's data provider exposes no true category feed. This page shows the ${videos.length} most-watched listings whose titles or tags match the keyword “${esc(cat.name)}”, ranked by provider popularity at build time — not a curated or verified ${esc(cat.name)} selection.</p>
+<p class="sub">Free Adult Videos' data provider exposes no true category feed. This page shows the ${videos.length} most-watched listings whose titles or tags match the keyword “${esc(cat.name)}”, ranked by provider popularity at build time — not a curated or verified ${esc(cat.name)} selection.</p>
 <div class="notice">18+ adults only. Third-party metadata and thumbnails; listings may be mismatched, mislabeled or low quality. For concerns use the <a href="/report.html">report page</a>. <a href="/">Search the full catalogue →</a></div>
 <div class="grid">${videos.map(videoCard).join("\n") || "<p>No listings available right now.</p>"}</div>
 <script type="application/ld+json">${ld(itemList)}</script>
@@ -277,8 +277,8 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
   // 4) /category/ index hub
   generated.sort((a, b) => a.name.localeCompare(b.name));
   const indexHtml = shell({
-    title: "All Categories — AfterDark",
-    description: "Browse every keyword-matched hub on AfterDark, A–Z. These are most-popular keyword matches from a third-party provider, not verified category feeds. 18+.",
+    title: "All Categories — Free Adult Videos",
+    description: "Browse every keyword-matched hub on Free Adult Videos, A–Z. These are most-popular keyword matches from a third-party provider, not verified category feeds. 18+.",
     canonical: `${BASE}/category/`,
     body: `<main class="wrap">
 <span class="eyebrow">Index</span>

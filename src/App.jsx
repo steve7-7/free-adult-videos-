@@ -39,7 +39,7 @@ function legacyHashTarget() {
 
 function AgeGate({ onAccept }) {
   return <div className="gate"><div className="gate-card">
-    <div className="brand-mark">AD</div><p className="eyebrow">AGE-RESTRICTED WEBSITE</p>
+    <div className="brand-mark">FAV</div><p className="eyebrow">AGE-RESTRICTED WEBSITE</p>
     <h1>Adults only</h1>
     <p className="gate-copy">This website is intended only for adults who are at least 18 years old, or the age of majority where they live.</p>
     <div className="gate-actions"><button className="primary-btn" onClick={onAccept}>I am 18 or older</button><button className="quiet-btn" onClick={() => window.location.href = "https://www.google.com/"}>I am under 18</button></div>
@@ -69,7 +69,7 @@ function Header({ mobileMenu, setMobileMenu, query, setQuery, submitSearch, save
   return <>
     <div className="notice"><ShieldCheck size={14}/> Adults only · Browse responsibly · <a href="#safety">Safety information</a></div>
     <header className="topbar">
-      <a className="brand" href="/"><span className="brand-mark">AD</span><span>AFTER<span className="brand-accent">DARK</span><small>VIDEO DISCOVERY</small></span></a>
+      <a className="brand" href="/"><span className="brand-mark">FAV</span><span>FREE ADULT <span className="brand-accent">VIDEOS</span><small>VIDEO DISCOVERY</small></span></a>
       <nav className={mobileMenu ? "nav open" : "nav"}>
         <a href="/" onClick={() => setMobileMenu(false)}><Flame size={16}/> Discover</a>
         <a href="/performers" onClick={() => setMobileMenu(false)}><Users size={15}/> Performers</a>
@@ -154,7 +154,9 @@ export default function App() {
   const [categoryTerm,setCategoryTerm]=useState("");
   const [showAllCategories,setShowAllCategories]=useState(false);
   const requestId = useRef(0);
-  const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem("afterdark-saved")||"[]");}catch{return[];}});
+  // Key renamed with the site (formerly "afterdark-saved"); fall back to the old
+  // key so existing visitors keep their saved listings, then re-save under the new one.
+  const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem("free-adult-videos-saved")||localStorage.getItem("afterdark-saved")||"[]");}catch{return[];}});
   const savedIds=useMemo(()=>saved.map(v=>v.id),[saved]);
 
   useEffect(()=>{
@@ -206,7 +208,7 @@ export default function App() {
     window.addEventListener("popstate", onPop);
     return () => { document.removeEventListener("click", onClick); window.removeEventListener("popstate", onPop); };
   },[]);
-  useEffect(()=>{localStorage.setItem("afterdark-saved",JSON.stringify(saved));},[saved]);
+  useEffect(()=>{localStorage.setItem("free-adult-videos-saved",JSON.stringify(saved));},[saved]);
   async function load(next={}) {
     const q=next.query??activeQuery,p=next.page??page,s=next.sort??sort,durationValue=next.duration??duration;
     const id=++requestId.current;
@@ -262,6 +264,6 @@ export default function App() {
       <Catalogue videos={videos} savedIds={savedIds} toggleSave={toggleSave} loading={loading} error={error} retry={()=>load()} page={page} totalPages={totalPages} totalCount={totalCount} sort={sort} setSort={s=>load({sort:s,page:1})} duration={duration} setDuration={d=>load({duration:d,page:1})} clearDuration={()=>load({duration:"all",page:1})} heading={heading} onPage={p=>{load({page:p});window.scrollTo({top:520,behavior:"smooth"});}} emptyAction={()=>{setQuery("");load({query:"all",page:1});}}/>
       <section className="safety" id="safety"><div className="safety-icon"><ShieldCheck/></div><div><h3>Adults-only access</h3><p>This interface is intended for adults. Follow applicable local laws, platform terms, and content rights requirements. Do not upload, link to, or promote illegal, non-consensual, or underage material. Report and remove any content that violates the provider's policies.</p></div></section>
     </main>}
-    <footer><a className="footer-brand" href="/">AFTER<span>DARK</span></a><span>Independent discovery interface · Metadata supplied by Eporner API</span><div><a href="/category/">All categories</a><a href="#safety">Safety</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a><a href="https://www.eporner.com/api/v2/#terms" target="_blank" rel="noreferrer">API terms</a></div></footer>
+    <footer><a className="footer-brand" href="/">FREE<span> ADULT VIDEOS</span></a><span>Independent discovery interface · Metadata supplied by Eporner API</span><div><a href="/category/">All categories</a><a href="#safety">Safety</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/report.html">Report content</a><a href="/recently-added.html">Recently added</a><a href="/most-popular.html">Most popular</a><a href="/top-rated.html">Top rated</a><a href="/trending-this-week.html">Trending this week</a><a href="/trending-this-month.html">Trending this month</a><a href="/longest.html">Longest</a><a href="/shortest.html">Shortest</a><a href="https://www.eporner.com/api/v2/#terms" target="_blank" rel="noreferrer">API terms</a></div></footer>
   </div>;
 }
