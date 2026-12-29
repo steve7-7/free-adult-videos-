@@ -17,6 +17,9 @@ Responsive React + Vite front end using the supplied Eporner API v2 OpenAPI desc
 - Responsive dark layout, loading and error states
 
 ## Run
+
+Use Node.js `^22.22.2`, `^24.15.0`, or `>=26.0.0`; Node 20 is not compatible with the locked test dependencies.
+
 ```bash
 npm install
 npm run dev
