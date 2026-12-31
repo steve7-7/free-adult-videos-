@@ -505,7 +505,12 @@
   font-size: 11px;
 }
 
-/* Optional keyword rows and the shared featured carousel. */
+/* Optional keyword rows and the featured/category video carousels. */
+.static-page .category-carousels {
+  display: grid;
+  gap: 28px;
+}
+
 .static-page .keyword-rows {
   display: grid;
   gap: 13px;
@@ -528,11 +533,13 @@
   text-transform: uppercase;
 }
 
-.static-page .featured-feed .video-marquee {
+.static-page .featured-feed .video-marquee,
+.static-page .category-feed .video-marquee {
   padding-top: 28px;
 }
 
-.static-page .featured-feed .video-marquee-heading h2 {
+.static-page .featured-feed .video-marquee-heading h2,
+.static-page .category-feed .video-marquee-heading h2 {
   color: #fff;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }

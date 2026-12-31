@@ -26,7 +26,6 @@
     sort: byId("homepage-order"),
     duration: byId("homepage-duration"),
     clearDuration: byId("clear-duration"),
-    quick: byId("quick-categories"),
     picker: byId("category-picker"),
     pickerGrid: byId("category-picker-grid"),
     pickerSearch: byId("category-search"),
@@ -61,7 +60,10 @@
     mobileMenu: byId("mobile-menu"),
     mainNav: byId("main-nav"),
     savedCount: byId("saved-count"),
-    mobileCategoryCount: byId("mobile-category-count")
+    mobileCategoryCount: byId("mobile-category-count"),
+    shortcuts: byId("category-shortcuts"),
+    railClose: byId("category-rail-close"),
+    categoryCarousels: byId("category-carousels")
   };
 
   var state = {
@@ -75,7 +77,9 @@
     totalCount: 0,
     loading: false,
     error: false,
-    loadedKey: ""
+    loadedKey: "",
+    showAllCategories: false,
+    categoriesResolved: false
   };
   var requestNumber = 0;
   var previousFocus = null;
@@ -165,7 +169,7 @@
       if (!category) return;
       var name = String(category.name || "").trim().replace(/^#/, "");
       var slug = String(category.slug || "").trim();
-      if (!name || !slug || ["teen", "teens"].includes(slug.toLowerCase())) return;
+      if (!name || (slug && ["teen", "teens"].includes(slug.toLowerCase()))) return;
       var key = name.toLowerCase();
       var previous = map.get(key) || {};
       var rawCount = category.count
@@ -180,10 +184,15 @@
         id: category.id || previous.id || key,
         name: name,
         slug: slug || previous.slug || key,
-        count: Math.max(Number(rawCount) || 0, Number(previous.count) || 0)
+        count: Math.max(Number(rawCount) || 0, Number(previous.count) || 0),
+        featured: Boolean(previous.featured || category.featured)
       });
     });
-    return Array.from(map.values());
+    var items = Array.from(map.values());
+    var hasFeatured = items.some(function (category) { return category.featured; });
+    return items.map(function (category, index) {
+      return Object.assign({}, category, { featured: hasFeatured ? category.featured : index < 6 });
+    });
   }
 
   function readEmbedded() {
@@ -249,27 +258,16 @@
     return label;
   }
 
-  function makeCategoryLink(category, picker) {
-    var link = element("a", picker ? "category-picker-chip" : "category-item category-card");
-    link.href = categoryHref(category.name, state.sort);
-    link.dataset.category = category.name;
-    if (category.slug) link.dataset.categorySlug = category.slug;
-    link.setAttribute("aria-label", "Browse " + category.name);
-    link.appendChild(categoryLabel(category));
-    if (category.count > 0) {
-      link.appendChild(element("span", picker ? "category-picker-count" : "category-count", compact(category.count)));
-    }
-    return link;
-  }
-
-  function makeCategoryRailLink(category) {
+  function makeCategoryRailLink(category, drawer) {
     var link = element("a", "category-rail-row");
     link.href = categoryHref(category.name, state.sort);
     link.dataset.category = category.name;
     if (category.slug) link.dataset.categorySlug = category.slug;
     link.setAttribute("aria-label", "Browse " + category.name);
     link.appendChild(categoryLabel(category));
-    if (category.count > 0) link.appendChild(element("span", "category-rail-count", compact(category.count)));
+    if (category.count > 0) {
+      link.appendChild(element("span", drawer ? "category-picker-count" : "category-rail-count", compact(category.count)));
+    }
     return link;
   }
 
@@ -287,27 +285,151 @@
     return link;
   }
 
+  function categoryGroups(items, includeAll) {
+    var others = items.filter(function (category) { return !category.featured; });
+    var byCount = function (a, b) {
+      return (b.count || 0) - (a.count || 0) || a.name.localeCompare(b.name);
+    };
+    var withClips = others.filter(function (category) { return (category.count || 0) > 0; }).sort(byCount);
+    var rest = others.filter(function (category) { return (category.count || 0) === 0; }).sort(byCount);
+    return {
+      featured: items.filter(function (category) { return category.featured; }),
+      withClips: state.showAllCategories || includeAll ? withClips : withClips.slice(0, 12),
+      rest: state.showAllCategories || includeAll ? rest : rest.slice(0, 12)
+    };
+  }
+
+  function makeGroupLabel(text) {
+    return element("p", "category-rail-group-label", text);
+  }
+
+  function renderRail(container, drawer, includeAll) {
+    if (!container) return;
+    container.replaceChildren();
+    container.appendChild(makeAllVideosLink());
+    var groups = categoryGroups(state.categories, includeAll);
+    function addGroup(label, items) {
+      if (!items.length) return;
+      container.appendChild(makeGroupLabel(label));
+      items.forEach(function (category) { container.appendChild(makeCategoryRailLink(category, drawer)); });
+    }
+    addGroup("Featured", groups.featured);
+    addGroup("In this feed", groups.withClips);
+    container.appendChild(makeGroupLabel("All categories"));
+    if (groups.rest.length) {
+      groups.rest.forEach(function (category) { container.appendChild(makeCategoryRailLink(category, drawer)); });
+    } else {
+      var empty = element("p", "category-rail-empty", "Every category already has clips in this feed.");
+      empty.dataset.categoryEmpty = "rest";
+      container.appendChild(empty);
+    }
+  }
+
+  function renderShortcuts() {
+    if (!els.shortcuts) return;
+    els.shortcuts.replaceChildren();
+    var all = element("a", "", "All");
+    all.href = HOME;
+    all.dataset.category = "all";
+    els.shortcuts.appendChild(all);
+    state.categories.filter(function (category) {
+      return category.featured || (category.count || 0) > 0;
+    }).slice(0, 8).forEach(function (category) {
+      var link = element("a", "", "#" + category.name);
+      link.href = categoryHref(category.name, state.sort);
+      link.dataset.category = category.name;
+      els.shortcuts.appendChild(link);
+    });
+    var more = element("button", "", "More");
+    more.type = "button";
+    more.dataset.openCategoryPicker = "";
+    more.setAttribute("aria-haspopup", "dialog");
+    more.setAttribute("aria-expanded", "false");
+    more.setAttribute("aria-controls", "category-drawer");
+    els.shortcuts.appendChild(more);
+  }
+
+  function categoryCarouselSignature(categories) {
+    return categories.map(function (category) {
+      return String(category.slug || "") + ":" + String(category.name || "");
+    }).join("|");
+  }
+
+  function currentCategoryCarouselSignature(container) {
+    return Array.from(container.querySelectorAll("[data-category-carousel]")).map(function (carousel) {
+      return String(carousel.dataset.categoryCarousel || "") + ":" + String(carousel.dataset.query || "");
+    }).join("|");
+  }
+
+  function notifyMarquees() {
+    // Let the shared marquee controller initialize new category containers in
+    // exactly the same way it initializes the featured video section.
+    document.dispatchEvent(new CustomEvent("fav:marquees-changed"));
+  }
+
+  function renderCategoryCarousels() {
+    var container = els.categoryCarousels;
+    if (!container) return;
+    if (!state.categoriesResolved) {
+      // Do not fetch fallback carousels and then replace them when the live
+      // category response arrives. The featured marquee loads independently.
+      container.replaceChildren();
+      container.hidden = true;
+      return;
+    }
+    var categories = state.categories.filter(function (category) {
+      return category && String(category.name || "").trim() && String(category.slug || "").trim();
+    });
+    var signature = categoryCarouselSignature(categories);
+    if (currentCategoryCarouselSignature(container) === signature && container.children.length) {
+      notifyMarquees();
+      return;
+    }
+
+    if (window.FAVMarquee && typeof window.FAVMarquee.destroy === "function") {
+      container.querySelectorAll("[data-category-carousel]").forEach(function (carousel) {
+        window.FAVMarquee.destroy(carousel);
+      });
+    }
+    container.replaceChildren();
+    categories.forEach(function (category) {
+      var carousel = element("div", "video-marquee category-video-marquee");
+      carousel.dataset.videoMarquee = "";
+      carousel.dataset.query = category.name;
+      carousel.dataset.order = "most-popular";
+      carousel.dataset.title = category.name;
+      carousel.dataset.eyebrow = "IN THIS FEED";
+      carousel.dataset.minVideos = "1";
+      carousel.dataset.categoryCarousel = category.slug;
+      carousel.hidden = true;
+      container.appendChild(carousel);
+    });
+    container.hidden = categories.length === 0;
+    notifyMarquees();
+  }
+
+  function updateCategoryToggle() {
+    document.querySelectorAll("[data-category-toggle-all]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(state.showAllCategories));
+      var label = button.querySelector("span");
+      if (label) label.textContent = state.showAllCategories ? "Fewer keywords" : "All keywords";
+    });
+  }
+
   function renderCategories() {
     var categories = normalizeCategories(state.categories);
     state.categories = categories.length ? categories : normalizeCategories(FALLBACK_CATEGORIES);
     var items = state.categories;
     if (els.categoryCount) els.categoryCount.textContent = String(items.length);
     if (els.pickerCategoryCount) els.pickerCategoryCount.textContent = String(items.length);
-    if (els.quick) {
-      els.quick.replaceChildren();
-      items.slice(0, 12).forEach(function (category) { els.quick.appendChild(makeCategoryLink(category, false)); });
-    }
-    if (els.pickerGrid) {
-      els.pickerGrid.replaceChildren();
-      items.forEach(function (category) { els.pickerGrid.appendChild(makeCategoryLink(category, true)); });
-    }
-    if (els.rail) {
-      els.rail.replaceChildren();
-      els.rail.appendChild(makeAllVideosLink());
-      items.forEach(function (category) { els.rail.appendChild(makeCategoryRailLink(category)); });
-    }
+    renderRail(els.rail, false);
+    renderRail(els.pickerGrid, true);
+    renderShortcuts();
+    renderCategoryCarousels();
     if (els.mobileCategoryCount) els.mobileCategoryCount.textContent = String(items.length);
     if (els.railSearch) filterRailCategories(els.railSearch.value);
+    if (els.pickerSearch) filterCategories(els.pickerSearch.value);
+    updateCategoryToggle();
     renderKeywordRows();
     markActiveCategory();
   }
@@ -344,9 +466,10 @@
   }
 
   function markActiveCategory() {
-    var active = state.query.toLowerCase();
+    var active = state.query.trim().toLowerCase() || "all";
     document.querySelectorAll("[data-category]").forEach(function (link) {
-      var selected = String(link.dataset.category || "").toLowerCase() === active;
+      var category = String(link.dataset.category || "").toLowerCase();
+      var selected = category === "all" ? active === "all" : category === active;
       link.classList.toggle("is-active", selected);
       link.classList.toggle("is-selected", selected);
       if (selected) link.setAttribute("aria-current", "page");
@@ -571,17 +694,32 @@
     }
   }
 
+  function setCategoryStatus(message) {
+    if (!els.categoryStatus) return;
+    els.categoryStatus.replaceChildren();
+    els.categoryStatus.hidden = !message;
+    if (!message) return;
+    els.categoryStatus.appendChild(document.createTextNode(message + " "));
+    var retry = element("button", "", "Retry");
+    retry.type = "button";
+    retry.addEventListener("click", loadCategories);
+    els.categoryStatus.appendChild(retry);
+    els.categoryStatus.appendChild(document.createTextNode(" · Showing suggested searches instead."));
+  }
+
   async function loadCategories() {
     try {
       var data = await api("/categories/", {});
       var categories = normalizeCategories(data.categories);
       if (!categories.length) throw new Error("No categories returned");
       state.categories = categories;
+      state.categoriesResolved = true;
       renderCategories();
-      if (els.categoryStatus) els.categoryStatus.textContent = categories.length + " categories available.";
+      setCategoryStatus("");
     } catch (error) {
+      state.categoriesResolved = true;
       renderCategories();
-      if (els.categoryStatus) els.categoryStatus.textContent = "Live categories are unavailable. Showing the available keywords.";
+      setCategoryStatus("Live categories are unavailable.");
     }
   }
 
@@ -603,10 +741,24 @@
 
   function selectCategory(name) {
     closePicker();
+    state.showAllCategories = false;
     state.query = String(name || "").trim() || "all";
     state.page = 1;
     syncControls();
+    renderCategories();
     loadVideos({ history: "push", scroll: true });
+  }
+
+  function toggleCategoryKeywords() {
+    var search = (els.railSearch && els.railSearch.value) || (els.pickerSearch && els.pickerSearch.value) || "";
+    if (state.showAllCategories && !search.trim()) {
+      state.showAllCategories = false;
+    } else {
+      state.showAllCategories = true;
+      if (els.railSearch) els.railSearch.value = "";
+      if (els.pickerSearch) els.pickerSearch.value = "";
+    }
+    renderCategories();
   }
 
   function setPickerTriggers(expanded) {
@@ -641,40 +793,65 @@
     return String(term || "").trim().toLowerCase().replace(/[\s-]+/g, "");
   }
 
-  function filterCategories(term) {
-    if (!els.pickerGrid) return;
+  function filterRail(container, term, externalEmpty) {
+    if (!container) return;
     var normalized = normalizedCategoryTerm(term);
     var visible = 0;
-    els.pickerGrid.querySelectorAll("[data-category]").forEach(function (link) {
-      var match = !normalized || String(link.dataset.category || "").toLowerCase().replace(/[\s-]+/g, "").includes(normalized);
-      link.hidden = !match;
-      if (match) visible += 1;
-    });
-    if (els.pickerEmpty) els.pickerEmpty.hidden = visible > 0;
-  }
-
-  function filterRailCategories(term) {
-    if (!els.rail) return;
-    var normalized = normalizedCategoryTerm(term);
-    var visible = 0;
-    els.rail.querySelectorAll("[data-category]").forEach(function (link) {
+    container.querySelectorAll("[data-category]").forEach(function (link) {
       var isAll = link.dataset.category === "all";
       var match = isAll || !normalized || String(link.dataset.category || "").toLowerCase().replace(/[\s-]+/g, "").includes(normalized);
       link.hidden = !match;
       if (match && !isAll) visible += 1;
     });
-    var empty = els.rail.querySelector(".category-rail-empty");
-    if (!empty && normalized) {
-      empty = element("p", "category-rail-empty");
-      els.rail.appendChild(empty);
+    container.querySelectorAll(".category-rail-group-label").forEach(function (label) {
+      if (normalized) {
+        label.hidden = true;
+        return;
+      }
+      if (label.textContent === "All categories") {
+        label.hidden = false;
+        return;
+      }
+      var sibling = label.nextElementSibling;
+      var hasVisible = false;
+      while (sibling && !sibling.classList.contains("category-rail-group-label")) {
+        if (sibling.matches("[data-category]") && !sibling.hidden && sibling.dataset.category !== "all") hasVisible = true;
+        sibling = sibling.nextElementSibling;
+      }
+      label.hidden = !hasVisible;
+    });
+    var restEmpty = container.querySelector("[data-category-empty='rest']");
+    if (restEmpty) restEmpty.hidden = Boolean(normalized);
+    var searchEmpty = externalEmpty || container.querySelector("[data-category-empty='search']");
+    if (normalized && !searchEmpty) {
+      searchEmpty = element("p", "category-rail-empty");
+      searchEmpty.dataset.categoryEmpty = "search";
+      container.appendChild(searchEmpty);
     }
-    if (empty) {
-      empty.hidden = !normalized || visible > 0;
-      empty.textContent = "No category matches “" + String(term || "").trim() + "”.";
+    if (searchEmpty) {
+      searchEmpty.hidden = !normalized || visible > 0;
+      searchEmpty.textContent = "No category matches “" + String(term || "").trim() + "”.";
     }
   }
 
+  function filterCategories(term) {
+    renderRail(els.pickerGrid, true, Boolean(normalizedCategoryTerm(term)));
+    filterRail(els.pickerGrid, term, els.pickerEmpty);
+  }
+
+  function filterRailCategories(term) {
+    renderRail(els.rail, false, Boolean(normalizedCategoryTerm(term)));
+    filterRail(els.rail, term, null);
+  }
+
+  function closeCatalogueMenus() {
+    document.querySelectorAll("details.catalogue-menu[open]").forEach(function (menu) {
+      menu.removeAttribute("open");
+    });
+  }
+
   function closeMobileMenu() {
+    closeCatalogueMenus();
     if (els.mainNav) els.mainNav.classList.remove("open");
     if (els.mobileMenu) {
       els.mobileMenu.setAttribute("aria-expanded", "false");
@@ -687,6 +864,7 @@
     if (!els.mainNav || !els.mobileMenu) return;
     var open = !els.mainNav.classList.contains("open");
     els.mainNav.classList.toggle("open", open);
+    if (!open) closeCatalogueMenus();
     els.mobileMenu.setAttribute("aria-expanded", String(open));
     var use = els.mobileMenu.querySelector("use");
     if (use) use.setAttribute("href", open ? "#icon-x" : "#icon-menu");
@@ -749,10 +927,8 @@
       loadVideos({ history: "push", scroll: true });
     });
     if (els.openPicker) els.openPicker.addEventListener("click", openPicker);
-    document.querySelectorAll("[data-open-category-picker]").forEach(function (trigger) {
-      trigger.addEventListener("click", openPicker);
-    });
     if (els.closePicker) els.closePicker.addEventListener("click", closePicker);
+    if (els.railClose) els.railClose.addEventListener("click", closePicker);
     if (els.picker) els.picker.addEventListener("click", function (event) { if (event.target === els.picker) closePicker(); });
     if (els.pickerSearch) els.pickerSearch.addEventListener("input", function () { filterCategories(els.pickerSearch.value); });
     if (els.railSearch) els.railSearch.addEventListener("input", function () { filterRailCategories(els.railSearch.value); });
@@ -771,6 +947,16 @@
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         return;
       }
+      if (event.key === "Escape") {
+        var openCatalogue = document.querySelector("details.catalogue-menu[open]");
+        if (openCatalogue) {
+          event.preventDefault();
+          closeCatalogueMenus();
+          var summary = openCatalogue.querySelector("summary");
+          if (summary) summary.focus();
+          return;
+        }
+      }
       if (event.key === "Escape" && els.mainNav && els.mainNav.classList.contains("open")) {
         event.preventDefault();
         closeMobileMenu();
@@ -778,6 +964,21 @@
       }
     });
     document.addEventListener("click", function (event) {
+      document.querySelectorAll("details.catalogue-menu[open]").forEach(function (menu) {
+        if (!menu.contains(event.target)) menu.removeAttribute("open");
+      });
+      var openTrigger = event.target.closest ? event.target.closest("[data-open-category-picker]") : null;
+      if (openTrigger) {
+        event.preventDefault();
+        openPicker();
+        return;
+      }
+      var toggle = event.target.closest ? event.target.closest("[data-category-toggle-all]") : null;
+      if (toggle) {
+        event.preventDefault();
+        toggleCategoryKeywords();
+        return;
+      }
       if (els.mainNav && els.mainNav.classList.contains("open") && els.mobileMenu &&
           !els.mainNav.contains(event.target) && !els.mobileMenu.contains(event.target)) closeMobileMenu();
       var link = event.target.closest ? event.target.closest("a[data-category]") : null;
@@ -845,7 +1046,12 @@
     updateSavedCount();
     if (embedded) {
       var embeddedCategories = normalizeCategories(embedded.categories);
-      if (embeddedCategories.length) state.categories = embeddedCategories;
+      if (embeddedCategories.length) {
+        state.categories = embeddedCategories;
+        // Older prerendered pages did not have this flag; their non-empty
+        // category list is considered resolved. Offline fallback lists opt out.
+        state.categoriesResolved = embedded.categoriesResolved !== false;
+      }
       var embeddedKey = [embedded.query || "all", embedded.sort || DEFAULT_SORT, Number(embedded.page) || 1, embedded.duration || "all"].join("|");
       if (embeddedKey === keyFor(state)) {
         state.videos = validVideos(embedded.videos);

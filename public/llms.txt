@@ -1,0 +1,60 @@
+# Free Adult Videos
+
+> An 18+ video discovery interface over the Eporner API v2 (keyless GET endpoints).
+> Canonical home: https://freevideos.hyper.co.ke/homepage.html
+> This site indexes and links to adult content. It is intended for adults only.
+
+## Core pages
+
+- [Home / discovery](https://freevideos.hyper.co.ke/homepage.html): searchable catalogue, featured topics, category rail, sort controls and pagination. Canonical home page and the only home URL listed in the sitemap.
+- [Category directory](https://freevideos.hyper.co.ke/categories.html): searchable list of every category with live counts, linking to per-category listing pages.
+- [Performer directory](https://freevideos.hyper.co.ke/performers.html): prerendered performer list plus the live app bundle. Individual performer profiles live at `/profile.html?performer=<id-or-name>`.
+- [Category listing pages](https://freevideos.hyper.co.ke/category/): generated per category at `/category/<slug>/` (for example `/category/amateur/`).
+- [Listing detail](https://freevideos.hyper.co.ke/watch/): each video has a canonical `/watch/<11-character-id>/` page with an embedded player, metadata and related listings.
+- [Saved listings](https://freevideos.hyper.co.ke/saved/): visitor-local saved list. `noindex,follow`, excluded from the sitemap.
+
+## Catalogue sort pages
+
+Each sort page loads its videos live from the provider API (24 per page, with "Load more") into a grid of cards linking to `/watch/<id>/`, and mirrors the home page sort at `/homepage.html?sort=<value>`.
+
+- [Recently added](https://freevideos.hyper.co.ke/recently-added.html) → `?sort=latest`
+- [Most popular](https://freevideos.hyper.co.ke/most-popular.html) → `?sort=most-popular`
+- [Top rated](https://freevideos.hyper.co.ke/top-rated.html) → `?sort=top-rated`
+- [Trending this week](https://freevideos.hyper.co.ke/trending-this-week.html) → `?sort=top-weekly`
+- [Trending this month](https://freevideos.hyper.co.ke/trending-this-month.html) → `?sort=top-monthly`
+- [Longest](https://freevideos.hyper.co.ke/longest.html) → `?sort=longest`
+- [Shortest](https://freevideos.hyper.co.ke/shortest.html) → `?sort=shortest`
+
+## Info and legal
+
+- [About](https://freevideos.hyper.co.ke/about.html)
+- [Contact](https://freevideos.hyper.co.ke/contact.html)
+- [Privacy](https://freevideos.hyper.co.ke/privacy.html)
+- [Report / takedown](https://freevideos.hyper.co.ke/report.html)
+- [Terms](https://freevideos.hyper.co.ke/terms.html)
+
+## Machine-readable files
+
+- [sitemap.xml](https://freevideos.hyper.co.ke/sitemap.xml): canonical `homepage.html`, every standalone HTML page, `/performers.html`, `/category/` and all generated category/watch pages. `/saved/` and `/404.html` are deliberately excluded.
+- [robots.txt](https://freevideos.hyper.co.ke/robots.txt): `User-agent: *`, `Allow: /`, with the sitemap location.
+- [llms.txt](https://freevideos.hyper.co.ke/llms.txt): this file.
+- `/.well-known/ard.json`: Agentic Resource Discovery (ARD) manifest, `application/ai-catalog+json`-shaped, listing the site's agent-facing resources (this file, the sitemap, the discovery/category/performer interfaces) with identifiers, media types and representative queries. Identical copy at `/.well-known/ai-catalog.json`. Every HTML document also advertises it with `<link rel="ard">` and `<link rel="ai-catalog">`.
+- `/.well-known/ai-catalog.json`: predecessor-path alias of the ARD manifest, byte-identical to `ard.json`.
+
+## API used
+
+The front end and the build-time prerenderer call the provider's keyless GET endpoints; no credentials are exposed in browser code.
+
+- `GET https://www.eporner.com/api/v2/video/search/`
+- `GET https://www.eporner.com/api/v2/categories/`
+- `GET https://www.eporner.com/api/v2/video/id/`
+- `GET https://www.eporner.com/api/v2/pornstars/`
+
+If browser requests are blocked by the provider's CORS policy, route them through a server-side proxy.
+
+## Notes for crawlers and agents
+
+- `/homepage.html` is the only home URL and the only one in the sitemap. `/` and `/index.html` redirect to it. `/homepage` and `/homepage/` are not published as standalone documents: dev/preview sends them to the SPA not-found view instead of serving `homepage.html`. The generated `/performers/` directory is no longer published; `/performers.html` is the canonical and sitemap performers URL.
+- The site opens with an 18+ confirmation interstitial. It is a basic front-end notice only, not legally sufficient age assurance.
+- Standalone HTML pages render without JavaScript; the app shell needs the React bundle.
+- If the catalogue API is unreachable at build time, the prerenderer falls back to a small set of offline category hubs and writes empty home/performer lists rather than failing the deploy.

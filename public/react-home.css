@@ -79,7 +79,7 @@ body.static-page {
 .static-page .react-home-shell .error-panel,
 .static-page .react-home-shell .empty-state { background: transparent; }
 .static-page .react-home-shell .category-rail-row { font: inherit; }
-.static-page .react-home-shell .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.static-page .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .static-page .react-home-shell .icon { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .static-page .react-home-shell .react-home-main { width: auto; margin: 0; padding: 0 0 40px; }
 .static-page .react-home-shell .topbar { width: auto; margin: 0; padding: 0; }
@@ -164,7 +164,9 @@ body.static-page {
 
 .static-page .react-home-shell .category-card-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1 1 auto;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  align-content: safe center;
   gap: 12px;
 }
 
@@ -234,10 +236,13 @@ body.static-page {
 }
 
 .static-page .react-home-shell .category-card {
-  min-height: 82px;
+  min-height: 0;
   display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
   gap: 12px;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid #302d3b;
   border-radius: 12px;
   background: #191820;
@@ -251,24 +256,35 @@ body.static-page {
 }
 
 .static-page .react-home-shell .category-card .category-label {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
   gap: 12px;
 }
 
 .static-page .react-home-shell .category-card .category-letter {
-  width: 40px;
-  height: 40px;
-  flex-basis: 40px;
-  border-radius: 11px;
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  border-radius: 12px;
   background: #2b2638;
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .static-page .react-home-shell .category-card .category-item-name {
+  flex: 1;
   font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .static-page .react-home-shell .category-card .category-count {
-  min-width: 34px;
+  min-width: 0;
+  margin: 0;
   padding: 4px 8px;
   font-size: 11px;
 }
@@ -480,9 +496,25 @@ body.static-page {
   outline-offset: 3px;
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 1180px) {
   .static-page .react-home-shell .category-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* The brand + nav + fixed-width search field no longer fit side by side;
+     let the field take the remaining space instead of spilling out. */
+  .static-page .react-home-shell .searchbar {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+
+/* Wide desktop: the featured tiles keep a consistent, comfortable height
+   instead of stretching into very wide, thin rows. */
+@media (min-width: 1181px) {
+  .static-page .react-home-shell .category-card {
+    min-height: 150px;
   }
 }
 
@@ -652,28 +684,36 @@ body.static-page {
   }
 }
 
-/* Reusable category rail. Desktop uses a narrow sidebar beside featured
-   category cards; the mobile drawer keeps the rail in a width-capped panel. */
+/* Reusable category rail. On desktop it is a sidebar whose height matches
+   the featured-category column, so the section never becomes a tall scroll
+   column with an empty gap beside it. Below 900px the compact shortcut bar
+   replaces both columns; the drawer keeps the rail in a width-capped panel. */
 .static-page .react-home-shell .category-panel-layout {
   width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
 }
 
 .static-page .react-home-shell .category-rail-desktop {
-  width: 208px;
-  flex: 0 0 208px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .static-page .react-home-shell .category-rail-content {
   min-width: 0;
-  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Earlier card panel, displayed beside the current category rail. */
 .static-page .react-home-shell .category-card-panel {
   min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .static-page .react-home-shell .category-card-panel-heading {
@@ -718,6 +758,7 @@ body.static-page {
 }
 
 .static-page .react-home-shell .category-rail {
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -812,11 +853,18 @@ body.static-page {
 }
 
 .static-page .react-home-shell .category-rail-list {
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 240px;
   display: block;
-  max-height: calc(100dvh - 8rem);
   overflow-y: auto;
   padding-right: 4px;
+}
+
+/* Without a featured-card column (performer directory) nothing else sets the
+   row height, so bound the list instead of showing every category at once. */
+.static-page .react-home-shell .category-panel-layout:not(:has(.category-rail-content)) .category-rail-list {
+  flex: 0 1 auto;
+  max-height: 400px;
 }
 
 .static-page .react-home-shell .category-rail-list .category-rail-row {
@@ -1116,6 +1164,50 @@ body.static-page {
 .static-page .react-home-shell .category-rail-search-field button:focus-visible {
   outline: 2px solid #b69bd4;
   outline-offset: 2px;
+}
+
+/* Narrow desktop / tablet: the two-column panel no longer fits, so use the
+   compact shortcut bar (with the full list still in the drawer). */
+@media (max-width: 900px) {
+  /* The 42px nav gap plus the 30vw-capped search field pushed the menu toggle
+     past the viewport edge, and left the field overflowing the shell. */
+  .static-page .react-home-shell .topbar {
+    gap: 12px;
+  }
+
+  .static-page .react-home-shell .brand small {
+    display: none;
+  }
+
+  .static-page .react-home-shell .nav {
+    display: none;
+  }
+
+  .static-page .react-home-shell .searchbar {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+    margin-left: auto;
+  }
+
+  .static-page .react-home-shell .mobile-menu {
+    display: block;
+    padding: 6px;
+    flex: 0 0 auto;
+  }
+
+  .static-page .react-home-shell .category-panel-layout {
+    display: block;
+  }
+
+  .static-page .react-home-shell .category-rail-desktop,
+  .static-page .react-home-shell .category-rail-content {
+    display: none;
+  }
+
+  .static-page .react-home-shell .category-mobile {
+    display: block;
+  }
 }
 
 @media (max-width: 760px) {
@@ -1449,6 +1541,7 @@ body.static-page {
 .static-page .react-home-shell .category-picker-chip .category-letter { width: 30px; height: 30px; flex-basis: 30px; border-radius: 8px; font-size: 13px; }
 .static-page .react-home-shell .category-picker-chip .category-item-name { color: inherit; font-size: 13px; }
 .static-page .react-home-shell .category-picker-count, .static-page .react-home-shell .category-count { min-width: 34px; margin-left: auto; padding: 4px 8px; border-radius: 999px; background: #29283a; color: #aaa7b8; font-size: 11px; text-align: center; white-space: nowrap; }
+.static-page .react-home-shell .category-rail-row .category-picker-count { min-width: 30px; padding: 3px 6px; font-size: 10px; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .static-page .react-home-shell .category-picker-footer { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 20px; padding-top: 15px; border-top: 1px solid #292a3d; }
 .static-page .react-home-shell .category-picker-footer a { color: #f28aa4; font-size: 11px; }
 .static-page .react-home-shell .category-empty { margin: 20px 4px; color: #9290a3; font-size: 13px; }
@@ -1489,4 +1582,112 @@ body.static-page {
 }
 @media (prefers-reduced-motion: reduce) {
   .static-page .react-home-shell .spin { animation: none; }
+}
+
+/* Catalogue sort pages live in a compact, keyboard-friendly submenu. */
+.static-page .react-home-shell .catalogue-menu {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.static-page .react-home-shell .catalogue-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #aaa7b2;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.7;
+  list-style: none;
+  white-space: nowrap;
+}
+.static-page .react-home-shell .catalogue-menu > summary::-webkit-details-marker { display: none; }
+.static-page .react-home-shell .catalogue-menu > summary::marker { content: ""; }
+.static-page .react-home-shell .catalogue-menu-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform .2s ease;
+}
+.static-page .react-home-shell .catalogue-menu[open] > summary { color: #fff; }
+.static-page .react-home-shell .catalogue-menu[open] .catalogue-menu-chevron { transform: rotate(90deg); }
+.static-page .react-home-shell .catalogue-menu-links {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 28px);
+  left: -14px;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid #3a3340;
+  border-radius: 10px;
+  background: #211d27;
+  box-shadow: 0 16px 40px #0008;
+}
+.static-page .react-home-shell .catalogue-menu:not([open]) .catalogue-menu-links { display: none; }
+.static-page .react-home-shell .catalogue-menu[open] .catalogue-menu-links { display: grid; gap: 2px; }
+.static-page .react-home-shell .catalogue-menu-links a {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 6px;
+  color: #c9c3ce;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.static-page .react-home-shell .catalogue-menu-links a:hover,
+.static-page .react-home-shell .catalogue-menu-links a:focus-visible {
+  background: #2a2430;
+  color: #fff;
+}
+.static-page .react-home-shell .catalogue-menu > summary:focus-visible,
+.static-page .react-home-shell .catalogue-menu-links a:focus-visible {
+  outline: 2px solid #f28aa4;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  /* Keep the submenu inside the same drawer as the other navigation links. */
+  .static-page .react-home-shell .nav.open {
+    display: flex;
+    position: absolute;
+    z-index: 30;
+    top: 118px;
+    left: 18px;
+    right: 18px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    padding: 17px;
+    border: 1px solid #3a3340;
+    border-radius: 10px;
+    background: #211d27;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .static-page .react-home-shell .catalogue-menu {
+    position: static;
+    display: block;
+    width: 100%;
+  }
+  .static-page .react-home-shell .catalogue-menu > summary {
+    width: 100%;
+    justify-content: space-between;
+    padding: 7px 0;
+  }
+  .static-page .react-home-shell .catalogue-menu-links {
+    position: static;
+    min-width: 0;
+    margin: 3px 0 8px 10px;
+    padding: 3px 0 3px 10px;
+    border: 0;
+    border-left: 1px solid #4a3c48;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .static-page .react-home-shell .catalogue-menu-links a { padding: 7px 8px; }
+}
+@media (max-width: 760px) {
+  .static-page .react-home-shell .nav.open { top: 102px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .static-page .react-home-shell .catalogue-menu-chevron { transition: none; }
 }

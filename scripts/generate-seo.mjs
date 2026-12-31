@@ -17,6 +17,7 @@
 // Usage: node scripts/generate-seo.mjs   (runs after `vite build`)
 
 import { mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,6 +31,18 @@ const PERFORMERS_PATH = "/performers.html";
 const PERFORMERS_URL = `${BASE}${PERFORMERS_PATH}`;
 const PROFILE_PATH = "/profile.html";
 const API = "https://www.eporner.com/api/v2";
+
+// Use the canonical standalone homepage as the source of truth for the shared
+// header. Generated category/watch pages and the prerendered SPA shells get
+// the same sprite, navigation, search form, and mobile-menu hooks.
+const sharedHeader = (() => {
+  const source = readFileSync(path.join(PAGES_DIR, "homepage.html"), "utf8");
+  const sprite = source.match(/<svg class="svg-sprite"[\s\S]*?<\/svg>/)?.[0];
+  const notice = source.match(/<div class="notice">[\s\S]*?<\/div>/)?.[0];
+  const topbar = source.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0];
+  if (!sprite || !notice || !topbar) throw new Error("Could not read the shared homepage header");
+  return `${sprite}\n<div class="app-shell react-home-shell site-header-shell">\n${notice.replace('href="#safety"', 'href="/about.html"')}\n${topbar}\n</div>`;
+})();
 
 const performerProfileHref = (performer) =>
   `${PROFILE_PATH}?performer=${encodeURIComponent(String(performer.id ?? performer.name ?? ""))}`;
@@ -70,8 +83,10 @@ async function api(pathname, params = {}) {
   return res.json();
 }
 
-const marqueePlaceholder = ({ videos, query, order }) => {
-  const data = Array.isArray(videos)
+const marqueePlaceholder = ({ videos, query, order, retryEmpty = false }) => {
+  // The homepage can retry an empty featured feed live. Other generated pages
+  // retain their previous empty-array behavior.
+  const data = Array.isArray(videos) && (videos.length > 0 || !retryEmpty)
     ? `<script type="application/json" data-marquee-data>${ld(videos)}</script>`
     : "";
   return `<div class="video-marquee" data-video-marquee data-query="${esc(query)}" data-order="${esc(order)}" hidden>${data}</div>`;
@@ -84,6 +99,12 @@ const shell = ({ title, description, canonical, image, body, marqueeVideos = nul
   const content = body.includes("</main>")
     ? body.replace("</main>", `${marquee}\n</main>`)
     : `${body}${marquee}`;
+  // A listing thumbnail is the best preview when we have one; otherwise fall
+  // back to the shared 1200x630 social card, whose dimensions we can state.
+  const ogImage = image || `${BASE}/og-image.png`;
+  const ogImageMeta = image
+    ? `<meta property="og:image" content="${esc(image)}">\n<meta property="og:image:alt" content="${esc(title)}">`
+    : `<meta property="og:image" content="${esc(ogImage)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Free Adult Videos — Video Discovery">`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -94,14 +115,22 @@ const shell = ({ title, description, canonical, image, body, marqueeVideos = nul
 <meta name="rating" content="adult">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#111016">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="ard" href="/.well-known/ard.json">
+<link rel="ai-catalog" href="/.well-known/ai-catalog.json">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="video.other">
 <meta property="og:site_name" content="Free Adult Videos">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
-${image ? `<meta property="og:image" content="${esc(image)}">` : ""}
+${ogImageMeta}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(ogImage)}">
 <style>
 :root{color-scheme:dark;--bg:#111016;--panel:#1a1820;--line:#34303a;--text:#f4eff5;--muted:#aaa3b0;--accent:#ef4b75}
 *{box-sizing:border-box;margin:0}
@@ -138,13 +167,12 @@ a.pill:hover{border-color:var(--accent);color:#fff}
 footer.site{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:12px;display:flex;gap:18px;flex-wrap:wrap}
 </style>
 <link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/react-home.css">
 <script src="/marquee.js" defer></script>
+<script src="/site-header.js" defer></script>
 </head>
 <body class="static-page">
-<header class="site">
-  <a class="brand" href="${HOME_PATH}">FREE<span> ADULT VIDEOS</span></a>
-  <nav class="crumbs"><a href="${HOME_PATH}">Discover</a> · <a href="/category/">All categories</a></nav>
-</header>
+${sharedHeader}
 ${content}
 <footer class="site">
   <span>Free Adult Videos · 18+ adults only</span>
@@ -208,10 +236,7 @@ const homeCategoryHref = (name, sort = "latest") => {
   return `${HOME_PATH}?${params.toString()}`;
 };
 
-const homeCategoryLink = (category, picker = false) => {
-  const name = String(category.name || "").trim().replace(/^#/, "");
-  const slug = String(category.slug || "").trim();
-  if (!name || !slug) return "";
+const homeCategoryCount = (category) => {
   const rawCount = category.count
     ?? (Array.isArray(category.videos) ? category.videos.length : category.videos)
     ?? category.video_count
@@ -220,13 +245,83 @@ const homeCategoryLink = (category, picker = false) => {
     ?? category.total_count
     ?? category.total
     ?? 0;
-  const count = Number(rawCount) || 0;
-  const label = `<span class="category-label"><span class="category-letter" aria-hidden="true">${esc(name.charAt(0).toUpperCase() || "?")}</span><span class="category-item-name">#${esc(name)}</span></span>`;
-  const countLabel = count > 0
-    ? `<span class="${picker ? "category-picker-count" : "category-count"}">${compact(count)}</span>`
+  return Number(rawCount) || 0;
+};
+
+const homeCategoryLabel = (name, className = "category-label") => `<span class="${className}"><span class="category-letter" aria-hidden="true">${esc(name.charAt(0).toUpperCase() || "?")}</span><span class="category-item-name">#${esc(name)}</span></span>`;
+
+const homeCategoryCarousel = (category, videos) => {
+  const name = String(category.name || "").trim().replace(/^#/, "");
+  const slug = String(category.slug || "").trim();
+  if (!name || !slug) return "";
+  const safeVideos = (Array.isArray(videos) ? videos : [])
+    .map(sanitizeHomeVideo)
+    .filter((video) => video && /^[A-Za-z0-9]{11}$/.test(video.id || ""));
+  const data = safeVideos.length
+    ? `<script type="application/json" data-marquee-data>${ld(safeVideos)}</script>`
     : "";
-  const className = picker ? "category-picker-chip" : "category-item category-card";
-  return `<a class="${className}" href="${esc(homeCategoryHref(name))}" data-category="${esc(name)}" data-category-slug="${esc(slug)}" aria-label="Browse ${esc(name)}">${label}${countLabel}</a>`;
+  return `<div class="video-marquee category-video-marquee" data-video-marquee data-query="${esc(name)}" data-order="most-popular" data-title="${esc(name)}" data-eyebrow="IN THIS FEED" data-min-videos="1" data-category-carousel="${esc(slug)}" hidden>${data}</div>`;
+};
+
+const homeCategoryCarousels = (categories, categoryVideos) => categories.map((category) => {
+  const videos = categoryVideos instanceof Map
+    ? categoryVideos.get(category.slug)
+    : categoryVideos?.[category.slug];
+  return homeCategoryCarousel(category, videos);
+}).filter(Boolean).join("\n");
+
+// Match the reusable React CategoryPanel's rail rows. The drawer keeps the
+// legacy picker-count class as a prerendering hook, while its rows use the
+// same rail structure and spacing as the desktop panel.
+const homeCategoryRailLink = (category, drawer = false) => {
+  const name = String(category.name || "").trim().replace(/^#/, "");
+  const slug = String(category.slug || "").trim();
+  if (!name || !slug) return "";
+  const count = homeCategoryCount(category);
+  const countLabel = count > 0
+    ? `<span class="${drawer ? "category-picker-count" : "category-rail-count"}">${compact(count)}</span>`
+    : "";
+  return `<a class="category-rail-row" href="${esc(homeCategoryHref(name))}" data-category="${esc(name)}" data-category-slug="${esc(slug)}" aria-label="Browse ${esc(name)}">${homeCategoryLabel(name)}${countLabel}</a>`;
+};
+
+const homeCategoryGroups = (categories) => {
+  const hasFeatured = categories.some((category) => category.featured);
+  const items = categories.map((category, index) => ({
+    ...category,
+    featured: hasFeatured ? Boolean(category.featured) : index < 6,
+  }));
+  const others = items.filter((category) => !category.featured);
+  const byCount = (a, b) => homeCategoryCount(b) - homeCategoryCount(a) || a.name.localeCompare(b.name);
+  return {
+    items,
+    featured: items.filter((category) => category.featured),
+    withClips: others.filter((category) => homeCategoryCount(category) > 0).sort(byCount).slice(0, 12),
+    rest: others.filter((category) => homeCategoryCount(category) === 0).sort(byCount).slice(0, 12),
+  };
+};
+
+const homeRailContent = (categories, drawer = false, totalCount = 0) => {
+  const groups = homeCategoryGroups(categories);
+  const allCount = totalCount > 0 ? `<span class="category-rail-count">${compact(totalCount)}</span>` : "";
+  const all = `<a class="category-rail-row category-rail-all" href="${HOME_PATH}" data-category="all" aria-label="Browse all videos"><span class="category-rail-all-icon" aria-hidden="true">${homeIcon("grid")}</span><span class="category-rail-name">All videos</span>${allCount}</a>`;
+  const groupLabel = (name) => `<p class="category-rail-group-label">${name}</p>`;
+  const rows = (items) => items.map((category) => homeCategoryRailLink(category, drawer)).join("\n");
+  let content = all;
+  if (groups.featured.length) content += `\n${groupLabel("Featured")}\n${rows(groups.featured)}`;
+  if (groups.withClips.length) content += `\n${groupLabel("In this feed")}\n${rows(groups.withClips)}`;
+  content += `\n${groupLabel("All categories")}\n${rows(groups.rest)}`;
+  if (!groups.rest.length) content += `\n<p class="category-rail-empty">Every category already has clips in this feed.</p>`;
+  return content;
+};
+
+const homeCategoryShortcuts = (categories) => {
+  const groups = homeCategoryGroups(categories);
+  const items = groups.items.filter((category) => category.featured || homeCategoryCount(category) > 0).slice(0, 8);
+  const links = items.map((category) => {
+    const name = String(category.name).trim().replace(/^#/, "");
+    return `<a href="${esc(homeCategoryHref(name))}" data-category="${esc(name)}">#${esc(name)}</a>`;
+  }).join("");
+  return `<a href="${HOME_PATH}" data-category="all">All</a>${links}<button type="button" data-open-category-picker aria-haspopup="dialog" aria-expanded="false" aria-controls="category-drawer">More</button>`;
 };
 
 const replaceMarkedContent = (html, startMarker, endMarker, content) => {
@@ -238,18 +333,19 @@ const replaceMarkedContent = (html, startMarker, endMarker, content) => {
 
 // Enhance the Vite-copied standalone template in place. All content markers
 // remain in the output, so running this function repeatedly is idempotent.
-const enhanceHomepageHtml = (source, { categories = [], videos = [], totalPages = 1, totalCount = 0 }) => {
+const enhanceHomepageHtml = (source, { categories = [], videos = [], totalPages = 1, totalCount = 0, categoryVideos = new Map(), categoriesResolved = categories.length > 0 }) => {
   const homeCategories = categories.filter((category) => category && category.slug && category.name);
+  const railCategories = homeCategories.length ? homeCategories : FALLBACK_CATEGORIES;
   const safeVideos = videos.map(sanitizeHomeVideo);
-  const quickCategoryLinks = homeCategories.slice(0, 12).map((category) => homeCategoryLink(category)).join("\n")
-    || FALLBACK_CATEGORIES.map((category) => homeCategoryLink(category)).join("\n");
-  const pickerCategoryLinks = homeCategories.map((category) => homeCategoryLink(category, true)).join("\n")
-    || FALLBACK_CATEGORIES.map((category) => homeCategoryLink(category, true)).join("\n");
+  const railCategoryLinks = homeRailContent(railCategories, false, totalCount);
+  const pickerCategoryLinks = homeRailContent(railCategories, true, totalCount);
+  const categoryShortcuts = homeCategoryShortcuts(railCategories);
   const homeCards = safeVideos.map(homeVideoCard).join("\n")
     || `<p class="video-status">No listings are available right now. <a href="/recently-added.html">Browse the recently added catalogue</a>.</p>`;
   const homeData = {
     videos: safeVideos,
-    categories: homeCategories.length ? homeCategories : FALLBACK_CATEGORIES,
+    categories: railCategories,
+    categoriesResolved,
     query: "all",
     sort: "latest",
     duration: "all",
@@ -258,14 +354,21 @@ const enhanceHomepageHtml = (source, { categories = [], videos = [], totalPages 
     totalCount,
   };
 
-  let html = replaceMarkedContent(source, "<!-- home-quick-categories -->", "<!-- /home-quick-categories -->", quickCategoryLinks);
+  let html = replaceMarkedContent(source, "<!-- home-rail-categories -->", "<!-- /home-rail-categories -->", railCategoryLinks);
   html = replaceMarkedContent(html, "<!-- home-picker-categories -->", "<!-- /home-picker-categories -->", pickerCategoryLinks);
+  html = replaceMarkedContent(html, "<!-- home-category-shortcuts -->", "<!-- /home-category-shortcuts -->", categoryShortcuts);
+  html = replaceMarkedContent(
+    html,
+    "<!-- home-category-carousels -->",
+    "<!-- /home-category-carousels -->",
+    homeCategoryCarousels(railCategories, categoryVideos),
+  );
   html = replaceMarkedContent(html, "<!-- home-videos -->", "<!-- /home-videos -->", homeCards);
   html = replaceMarkedContent(
     html,
     "<!-- home-marquee -->",
     "<!-- /home-marquee -->",
-    marqueePlaceholder({ videos: safeVideos, query: "all", order: "latest" }),
+    marqueePlaceholder({ videos: safeVideos, query: "all", order: "latest", retryEmpty: true }),
   );
   const dataPattern = /(<script type="application\/json" data-homepage-data>)[\s\S]*?(<\/script>)/;
   if (!dataPattern.test(html)) throw new Error("Missing homepage data marker");
@@ -303,7 +406,10 @@ async function spaRouteHtml({ title, description, canonical = null, robots = "in
     ? `<script type="application/ld+json">${ld(jsonLd)}</script>`
     : "";
   replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/, structuredData);
-  if (body) replace(/<div id="root"><\/div>/, `<div id="root">${body}</div>`);
+  // The static header makes the initial document useful without JavaScript.
+  // React replaces this prerendered root on startup and renders the equivalent
+  // Header component for subsequent client-side route changes.
+  if (body) replace(/<div id="root"><\/div>/, `<div id="root"><div class="static-page">${sharedHeader}</div>${body}</div>`);
   return html;
 }
 
@@ -559,13 +665,14 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
       videos: homeVideos,
       totalPages: homeTotalPages,
       totalCount: homeTotalCount,
+      categoryVideos: byCategory,
+      categoriesResolved: providerAvailable && categories.length > 0,
     });
     await writeFile(homepagePath, homepageHtml);
-    // GitHub Pages can serve the same standalone document at /homepage/ too;
-    // the canonical metadata and sitemap still use only /homepage.html.
-    const homeAliasDir = path.join(DIST, "homepage");
-    await mkdir(homeAliasDir, { recursive: true });
-    await writeFile(path.join(homeAliasDir, "index.html"), homepageHtml);
+    // /homepage/ used to be published as a second copy of this document. It is
+    // gone: /homepage.html is the only home URL, so drop any alias left behind
+    // by an older build rather than letting it serve duplicate content.
+    await rm(path.join(DIST, "homepage"), { recursive: true, force: true });
     console.log(`SEO: enhanced standalone /homepage.html (${homeVideos.length} home listings, ${homeCategories.length} categories)`);
   } catch (err) {
     console.warn(`SEO: could not enhance homepage.html: ${err.message}; leaving the copied standalone template intact.`);
@@ -609,10 +716,9 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
     jsonLd: performersLd,
   });
   await writeFile(path.join(DIST, "performers.html"), performersHtml);
-  // Keep the previous directory URL as a compatibility alias. Both files use
-  // the same canonical, and only performers.html is included in the sitemap.
-  await mkdir(path.join(DIST, "performers"), { recursive: true });
-  await writeFile(path.join(DIST, "performers", "index.html"), performersHtml);
+  // /performers/ used to be published as a second copy of this document. It is
+  // gone, so drop any alias left behind by an older build.
+  await rm(path.join(DIST, "performers"), { recursive: true, force: true });
   console.log(`SEO: wrote canonical /performers.html (${performers.length} performers)`);
 
   // Add the same performer links to the standalone profile directory. The
@@ -637,8 +743,8 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
 
   // 7) sitemap.xml — canonical homepage.html + every other standalone HTML
   // page (including /categories.html) + /performers.html + category hubs +
-  // watch pages. The legacy / and /performers/ aliases, /saved/, and the error
-  // page are absent from the sitemap.
+  // watch pages. /saved/ and the error page are absent from the sitemap, and
+  // so is every home/performers alias: only the canonical .html URLs are listed.
   const today = new Date().toISOString().slice(0, 10);
   const standalonePages = (await readdir(PAGES_DIR))
     .filter((file) => file.endsWith(".html") && file !== "homepage.html")
@@ -666,7 +772,7 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
 
 // Export the pure prerender helpers for regression tests without starting the
 // network generator when this module is imported.
-export { enhanceHomepageHtml, replaceMarkedContent };
+export { enhanceHomepageHtml, replaceMarkedContent, shell, sharedHeader };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {

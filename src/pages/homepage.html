@@ -8,6 +8,11 @@
 <meta name="description" content="Find something to watch in the Free Adult Videos external catalogue. Search, sort, browse categories, and explore video results. 18+ adults only.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="rating" content="adult">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="ard" href="/.well-known/ard.json">
+<link rel="ai-catalog" href="/.well-known/ai-catalog.json">
 <link rel="canonical" href="https://freevideos.hyper.co.ke/homepage.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Free Adult Videos">
@@ -15,6 +20,11 @@
 <meta property="og:title" content="Free Adult Videos — Video Discovery">
 <meta property="og:description" content="Search and browse the Free Adult Videos external video catalogue. 18+ adults only.">
 <meta property="og:url" content="https://freevideos.hyper.co.ke/homepage.html">
+<meta property="og:image" content="https://freevideos.hyper.co.ke/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Free Adult Videos — Video Discovery">
+<meta name="twitter:image" content="https://freevideos.hyper.co.ke/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free Adult Videos — Video Discovery">
 <meta name="twitter:description" content="Search and browse the Free Adult Videos external video catalogue. 18+ adults only.">
@@ -25,8 +35,9 @@
 <link rel="stylesheet" href="/pages.css">
 <link rel="stylesheet" href="/homepage.css">
 <link rel="stylesheet" href="/react-home.css">
-<script src="/marquee.js" defer></script>
 <script src="/homepage.js" defer></script>
+<script src="/marquee.js" defer></script>
+<script src="/site-header.js" defer></script>
 </head>
 <body class="static-page">
 <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -39,6 +50,7 @@
   <symbol id="icon-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></symbol>
   <symbol id="icon-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></symbol>
   <symbol id="icon-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4Z" fill="currentColor" stroke="none"></path></symbol>
+  <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"></path></symbol>
   <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
   <symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 2 3 6 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.9 3.2 1.1-6.5L2.5 8.9 9 8Z"></path></symbol>
   <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8Z"></path></symbol>
@@ -57,6 +69,17 @@
       <a href="/homepage.html"><svg class="icon" aria-hidden="true"><use href="#icon-flame"></use></svg> Discover</a>
       <a href="/performers.html"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg> Performers</a>
       <a href="/categories.html"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Categories</a>
+      <details class="catalogue-menu">
+        <summary>Browse <svg class="icon catalogue-menu-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></summary>
+        <div class="catalogue-menu-links">
+          <a href="/recently-added.html">Recently added</a>
+          <a href="/top-rated.html">Top rated</a>
+          <a href="/trending-this-week.html">Trending this week</a>
+          <a href="/trending-this-month.html">Trending this month</a>
+          <a href="/longest.html">Longest</a>
+          <a href="/shortest.html">Shortest</a>
+        </div>
+      </details>
       <a href="/saved/"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg> Saved (<span id="saved-count">0</span>)</a>
     </nav>
     <form class="searchbar" id="topbar-search-form" action="/homepage.html" method="get" role="search"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="topbar-query" name="q" type="search" placeholder="Search videos..." aria-label="Search videos"/><button type="submit">Search</button></form>
@@ -68,7 +91,7 @@
     <section class="hero" id="discover">
       <div class="hero-content">
         <span class="hero-kicker"><span class="live-dot"></span> VIDEO DISCOVERY</span>
-        <h1>Find what you're<br/><em>looking for.</em></h1>
+        <h1>Free Adult <em>Videos</em></h1>
         <p>Explore a searchable catalogue with popular, newly added and highly rated listings.</p>
         <form class="hero-search" id="homepage-search-form" action="/homepage.html" method="get" role="search">
           <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
@@ -83,55 +106,81 @@
     <section class="category-section" aria-labelledby="category-section-title">
       <div class="section-heading category-section-heading">
         <div><span class="eyebrow">BROWSE BY TOPIC</span><h2 id="category-section-title">Explore categories</h2><p>Find a topic, then jump straight into the catalogue.</p></div>
-        <button id="open-category-picker" class="category-browser-trigger category-heading-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="category-picker"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg><span>Open category browser</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></button>
+        <button id="open-category-picker" class="category-browser-trigger category-heading-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="category-drawer"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg><span>Open category browser</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></button>
       </div>
-      <p id="category-status" class="category-status" role="status"></p>
+      <div id="category-status" class="category-load-error" role="status" hidden></div>
       <div class="category-panel-layout">
         <aside class="category-rail-desktop" aria-label="Category rail">
           <nav class="category-rail" aria-label="Categories">
             <div class="category-rail-heading"><h2>Categories</h2><p><span id="category-count">0</span> tags</p></div>
-            <div class="category-rail-search"><label class="category-rail-search-field"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="category-rail-search" type="search" placeholder="Find a category" aria-label="Find a category in the rail"/></label></div>
+            <div class="category-rail-search"><div class="category-rail-search-field"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="category-rail-search" type="search" placeholder="Find a category" aria-label="Find a category"/></div></div>
             <div class="category-rail-list" id="category-rail-list">
+              <!-- home-rail-categories -->
               <a class="category-rail-row category-rail-all" href="/homepage.html" data-category="all" aria-label="Browse all videos"><span class="category-rail-all-icon" aria-hidden="true"><svg class="icon"><use href="#icon-grid"></use></svg></span><span class="category-rail-name">All videos</span></a>
+              <p class="category-rail-group-label">Featured</p>
               <a class="category-rail-row" href="/homepage.html?q=Popular" data-category="Popular"><span class="category-label"><span class="category-letter" aria-hidden="true">P</span><span class="category-item-name">#Popular</span></span></a>
               <a class="category-rail-row" href="/homepage.html?q=Trending" data-category="Trending"><span class="category-label"><span class="category-letter" aria-hidden="true">T</span><span class="category-item-name">#Trending</span></span></a>
               <a class="category-rail-row" href="/homepage.html?q=Recently+Added" data-category="Recently Added"><span class="category-label"><span class="category-letter" aria-hidden="true">R</span><span class="category-item-name">#Recently Added</span></span></a>
               <a class="category-rail-row" href="/homepage.html?q=Top+Rated" data-category="Top Rated"><span class="category-label"><span class="category-letter" aria-hidden="true">T</span><span class="category-item-name">#Top Rated</span></span></a>
+              <p class="category-rail-group-label">All categories</p>
+              <p class="category-rail-empty">Every category already has clips in this feed.</p>
+              <!-- /home-rail-categories -->
             </div>
-            <div class="category-rail-actions"><a class="category-action category-rail-action" href="/categories.html"><span>Category directory</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a><a class="category-action category-rail-action category-action-wide" href="/homepage.html" data-category="all"><span>Browse all videos</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a></div>
+            <div class="category-rail-actions">
+              <button class="category-action category-rail-action category-rail-action-primary" type="button" data-category-toggle-all aria-pressed="false"><span>All keywords</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></button>
+              <a class="category-action category-rail-action" href="/categories.html"><span>Category directory</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+              <a class="category-action category-rail-action category-rail-action-wide" href="/homepage.html" data-category="all"><span>Browse all videos</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+            </div>
           </nav>
         </aside>
-        <div class="category-rail-content">
-          <section class="category-card-panel" aria-labelledby="category-card-panel-title">
-            <div class="category-card-panel-heading"><div><span class="eyebrow">FEATURED TOPICS</span><h3 id="category-card-panel-title">Featured categories</h3></div><button class="category-card-panel-all" type="button" data-open-category-picker aria-haspopup="dialog" aria-expanded="false" aria-controls="category-picker"><span>All categories</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></button></div>
-            <div id="quick-categories" class="category-card-grid" aria-label="Featured categories">
-              <!-- home-quick-categories -->
-              <a class="category-item category-card" href="/homepage.html?q=Popular" data-category="Popular" data-category-slug="popular"><span class="category-label"><span class="category-letter" aria-hidden="true">P</span><span class="category-item-name">#Popular</span></span></a>
-              <a class="category-item category-card" href="/homepage.html?q=Trending" data-category="Trending" data-category-slug="trending"><span class="category-label"><span class="category-letter" aria-hidden="true">T</span><span class="category-item-name">#Trending</span></span></a>
-              <a class="category-item category-card" href="/homepage.html?q=Recently+Added" data-category="Recently Added" data-category-slug="recently-added"><span class="category-label"><span class="category-letter" aria-hidden="true">R</span><span class="category-item-name">#Recently Added</span></span></a>
-              <a class="category-item category-card" href="/homepage.html?q=Top+Rated" data-category="Top Rated" data-category-slug="top-rated"><span class="category-label"><span class="category-letter" aria-hidden="true">T</span><span class="category-item-name">#Top Rated</span></span></a>
-              <!-- /home-quick-categories -->
-            </div>
-          </section>
-        </div>
         <div class="category-mobile">
-          <button class="category-mobile-trigger" type="button" data-open-category-picker aria-haspopup="dialog" aria-expanded="false" aria-controls="category-picker"><span><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Categories</span><span id="mobile-category-count">0</span></button>
+          <button class="category-mobile-trigger" type="button" data-open-category-picker aria-haspopup="dialog" aria-expanded="false" aria-controls="category-drawer"><span><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Categories</span><span id="mobile-category-count">0</span></button>
           <nav class="category-shortcuts" id="category-shortcuts" aria-label="Category shortcuts">
-            <a href="/homepage.html" data-category="all">All</a><a href="/homepage.html?q=Popular" data-category="Popular">#Popular</a><a href="/homepage.html?q=Trending" data-category="Trending">#Trending</a><a href="/homepage.html?q=Recently+Added" data-category="Recently Added">#Recently Added</a><a href="/homepage.html?q=Top+Rated" data-category="Top Rated">#Top Rated</a><button type="button" data-open-category-picker aria-haspopup="dialog" aria-expanded="false" aria-controls="category-picker">More</button>
+            <!-- home-category-shortcuts -->
+            <a href="/homepage.html" data-category="all">All</a><a href="/homepage.html?q=Popular" data-category="Popular">#Popular</a><a href="/homepage.html?q=Trending" data-category="Trending">#Trending</a><a href="/homepage.html?q=Recently+Added" data-category="Recently Added">#Recently Added</a><a href="/homepage.html?q=Top+Rated" data-category="Top Rated">#Top Rated</a><button type="button" data-open-category-picker aria-haspopup="dialog" aria-expanded="false" aria-controls="category-drawer">More</button>
+            <!-- /home-category-shortcuts -->
           </nav>
         </div>
       </div>
       <div id="category-picker" class="category-drawer-backdrop" hidden>
-        <aside class="category-drawer category-rail-drawer" role="dialog" aria-modal="true" aria-labelledby="category-picker-title">
-          <div class="category-drawer-header"><div><span class="eyebrow">BROWSE BY TOPIC</span><h2 id="category-picker-title">Categories</h2><p>Search and jump straight to keyword-matched videos. <span id="picker-category-count">0</span> available.</p></div><button id="close-category-picker" class="category-drawer-close" type="button" aria-label="Close category browser"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></button></div>
+        <aside id="category-drawer" class="category-drawer category-rail-drawer" role="dialog" aria-modal="true" aria-labelledby="category-drawer-title">
+          <div class="category-drawer-header"><div><span class="eyebrow">BROWSE BY TOPIC</span><h2 id="category-drawer-title">Categories</h2></div><button id="close-category-picker" class="category-drawer-close" type="button" aria-label="Close category browser"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></button></div>
           <div class="category-drawer-panel category-rail-panel">
-            <div class="category-panel-search"><label class="category-rail-search-field"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="category-search" type="search" placeholder="Find a category" aria-label="Find a category"/></label></div>
-            <div id="category-picker-grid" class="category-list category-picker-grid" aria-label="Category results">
-              <!-- home-picker-categories -->
-              <a class="category-picker-chip" href="/homepage.html?q=Popular" data-category="Popular" data-category-slug="popular"><span class="category-label"><span class="category-letter" aria-hidden="true">P</span><span class="category-item-name">#Popular</span></span></a><a class="category-picker-chip" href="/homepage.html?q=Trending" data-category="Trending" data-category-slug="trending"><span class="category-label"><span class="category-letter" aria-hidden="true">T</span><span class="category-item-name">#Trending</span></span></a><a class="category-picker-chip" href="/homepage.html?q=Recently+Added" data-category="Recently Added" data-category-slug="recently-added"><span class="category-label"><span class="category-letter" aria-hidden="true">R</span><span class="category-item-name">#Recently Added</span></span></a><a class="category-picker-chip" href="/homepage.html?q=Top+Rated" data-category="Top Rated" data-category-slug="top-rated"><span class="category-label"><span class="category-letter" aria-hidden="true">T</span><span class="category-item-name">#Top Rated</span></span></a>
-              <!-- /home-picker-categories -->
-            </div><p id="category-picker-empty" class="category-empty" hidden>No categories match your search.</p><div class="category-picker-footer"><a href="/category/">Category pages</a><a href="/categories.html">Category directory</a><a href="/homepage.html" data-category="all">Browse all videos</a></div></div>
+            <span id="picker-category-count" class="sr-only">0</span>
+            <nav class="category-rail" aria-label="Categories">
+              <div class="category-rail-search"><div class="category-rail-search-field"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="category-search" type="search" placeholder="Find a category" aria-label="Find a category"/></div><button id="category-rail-close" class="category-rail-close" type="button" aria-label="Close categories"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></button></div>
+              <div id="category-picker-grid" class="category-rail-list" aria-label="Category results">
+                <!-- home-picker-categories -->
+                <a class="category-rail-row category-rail-all" href="/homepage.html" data-category="all" aria-label="Browse all videos"><span class="category-rail-all-icon" aria-hidden="true"><svg class="icon"><use href="#icon-grid"></use></svg></span><span class="category-rail-name">All videos</span></a>
+                <p class="category-rail-group-label">Featured</p>
+                <a class="category-rail-row" href="/homepage.html?q=Popular" data-category="Popular"><span class="category-label"><span class="category-letter" aria-hidden="true">P</span><span class="category-item-name">#Popular</span></span><span class="category-picker-count">0</span></a>
+                <a class="category-rail-row" href="/homepage.html?q=Trending" data-category="Trending"><span class="category-label"><span class="category-letter" aria-hidden="true">T</span><span class="category-item-name">#Trending</span></span><span class="category-picker-count">0</span></a>
+                <a class="category-rail-row" href="/homepage.html?q=Recently+Added" data-category="Recently Added"><span class="category-label"><span class="category-letter" aria-hidden="true">R</span><span class="category-item-name">#Recently Added</span></span><span class="category-picker-count">0</span></a>
+                <a class="category-rail-row" href="/homepage.html?q=Top+Rated" data-category="Top Rated"><span class="category-label"><span class="category-letter" aria-hidden="true">T</span><span class="category-item-name">#Top Rated</span></span><span class="category-picker-count">0</span></a>
+                <p class="category-rail-group-label">All categories</p>
+                <p class="category-rail-empty">Every category already has clips in this feed.</p>
+                <!-- /home-picker-categories -->
+              </div>
+              <p id="category-picker-empty" class="category-rail-empty" hidden>No category matches your search.</p>
+              <div class="category-rail-actions">
+                <button class="category-action category-rail-action category-rail-action-primary" type="button" data-category-toggle-all aria-pressed="false"><span>All keywords</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></button>
+                <a class="category-action category-rail-action" href="/categories.html"><span>Category directory</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+                <a class="category-action category-rail-action category-rail-action-wide" href="/homepage.html" data-category="all"><span>Browse all videos</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+              </div>
+            </nav>
+          </div>
         </aside>
+      </div>
+    </section>
+
+    <section class="category-feed" aria-label="Category video carousels">
+      <div id="category-carousels" class="category-carousels">
+        <!-- home-category-carousels -->
+        <div class="video-marquee category-video-marquee" data-video-marquee data-query="Popular" data-order="most-popular" data-title="Popular" data-eyebrow="IN THIS FEED" data-min-videos="1" data-category-carousel="popular" hidden></div>
+        <div class="video-marquee category-video-marquee" data-video-marquee data-query="Trending" data-order="most-popular" data-title="Trending" data-eyebrow="IN THIS FEED" data-min-videos="1" data-category-carousel="trending" hidden></div>
+        <div class="video-marquee category-video-marquee" data-video-marquee data-query="Recently Added" data-order="most-popular" data-title="Recently Added" data-eyebrow="IN THIS FEED" data-min-videos="1" data-category-carousel="recently-added" hidden></div>
+        <div class="video-marquee category-video-marquee" data-video-marquee data-query="Top Rated" data-order="most-popular" data-title="Top Rated" data-eyebrow="IN THIS FEED" data-min-videos="1" data-category-carousel="top-rated" hidden></div>
+        <!-- /home-category-carousels -->
       </div>
     </section>
 

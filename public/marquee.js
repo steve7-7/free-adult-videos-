@@ -128,7 +128,10 @@
     const list = (Array.isArray(videos) ? videos : []).filter((video) =>
       video && /^[A-Za-z0-9]{11}$/.test(video.id || ""),
     ).filter((video, index, all) => all.findIndex((item) => item.id === video.id) === index).slice(0, 12);
-    if (list.length < 2) {
+    const title = container.dataset.title || "Featured videos";
+    const eyebrow = container.dataset.eyebrow || "IN THIS FEED";
+    const minimum = Math.max(1, Number(container.dataset.minVideos) || 2);
+    if (list.length < minimum) {
       container.hidden = true;
       return;
     }
@@ -141,25 +144,26 @@
 
     const heading = element("div", "video-marquee-heading");
     const headingText = element("div");
-    headingText.appendChild(element("span", "eyebrow", "IN THIS FEED"));
-    const title = element("h2", "", "Featured videos");
-    title.id = headingId;
-    headingText.appendChild(title);
+    headingText.appendChild(element("span", "eyebrow", eyebrow));
+    const headingTitle = element("h2", "", title);
+    headingTitle.id = headingId;
+    headingText.appendChild(headingTitle);
     heading.appendChild(headingText);
 
+    const isFeatured = title === "Featured videos";
     const controls = element("div", "video-marquee-controls");
     const previous = element("button");
     previous.type = "button";
-    previous.setAttribute("aria-label", "Previous videos");
+    previous.setAttribute("aria-label", isFeatured ? "Previous videos" : `Previous ${title} videos`);
     previous.innerHTML = ICONS.left;
     const toggle = element("button");
     toggle.type = "button";
-    toggle.setAttribute("aria-label", "Pause video carousel");
+    toggle.setAttribute("aria-label", isFeatured ? "Pause video carousel" : `Pause ${title} video carousel`);
     toggle.setAttribute("aria-pressed", "false");
     toggle.innerHTML = ICONS.pause;
     const next = element("button");
     next.type = "button";
-    next.setAttribute("aria-label", "Next videos");
+    next.setAttribute("aria-label", isFeatured ? "Next videos" : `Next ${title} videos`);
     next.innerHTML = ICONS.right;
     controls.append(previous, toggle, next);
     heading.appendChild(controls);
@@ -168,7 +172,7 @@
     const track = element("div", "video-marquee-track");
     track.setAttribute("role", "region");
     track.setAttribute("aria-roledescription", "carousel");
-    track.setAttribute("aria-label", "Featured video carousel");
+    track.setAttribute("aria-label", isFeatured ? "Featured video carousel" : `${title} video carousel`);
     track.tabIndex = 0;
     list.forEach((video) => track.appendChild(makeCard(video, query)));
     container.appendChild(track);
@@ -193,7 +197,7 @@
     function startTimer() {
       if (timer) window.clearInterval(timer);
       timer = null;
-      if (isPaused()) return;
+      if (list.length < 2 || isPaused()) return;
       timer = window.setInterval(() => {
         const amount = Math.max(track.clientWidth * 0.8, 280);
         const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
@@ -211,7 +215,9 @@
     toggle.addEventListener("click", () => {
       userPaused = !userPaused;
       toggle.setAttribute("aria-pressed", String(userPaused));
-      toggle.setAttribute("aria-label", userPaused ? "Resume video carousel" : "Pause video carousel");
+      toggle.setAttribute("aria-label", userPaused
+        ? (isFeatured ? "Resume video carousel" : `Resume ${title} video carousel`)
+        : (isFeatured ? "Pause video carousel" : `Pause ${title} video carousel`));
       toggle.innerHTML = userPaused ? ICONS.smallPlay : ICONS.pause;
       startTimer();
     });
@@ -224,14 +230,24 @@
         startTimer();
       }
     });
+    const onMediaChange = () => startTimer();
     if (media && typeof media.addEventListener === "function") {
-      media.addEventListener("change", startTimer);
+      media.addEventListener("change", onMediaChange);
     }
+    container._favMarqueeCleanup = () => {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+      if (media && typeof media.removeEventListener === "function") {
+        media.removeEventListener("change", onMediaChange);
+      }
+    };
     startTimer();
   }
 
-  async function initialize(container) {
+  async function loadMarquee(container) {
     if (container.dataset.marqueeReady) return;
+    const generation = (container._favMarqueeGeneration || 0) + 1;
+    container._favMarqueeGeneration = generation;
     container.dataset.marqueeReady = "true";
     container.hidden = true;
     const query = container.dataset.query || "all";
@@ -239,16 +255,74 @@
     const embedded = readEmbeddedVideos(container);
     try {
       const videos = embedded === null ? await fetchVideos(query, order) : embedded;
+      if (container._favMarqueeGeneration !== generation) return;
       render(container, videos, query);
     } catch (error) {
+      if (container._favMarqueeGeneration !== generation) return;
       container.hidden = true;
+      // Allow a later category refresh or retry to initialize this container.
+      delete container.dataset.marqueeReady;
       console.warn("Video marquee could not load:", error.message);
     }
   }
 
+  // A large category response must not turn into a burst of provider requests.
+  // Featured videos still load immediately; category carousels use a small queue.
+  const categoryQueue = [];
+  let categoryLoading = 0;
+  const CATEGORY_CONCURRENCY = 2;
+
+  function pumpCategoryQueue() {
+    while (categoryLoading < CATEGORY_CONCURRENCY && categoryQueue.length) {
+      const task = categoryQueue.shift();
+      const container = task.container;
+      if (task.cancelled || container.dataset.marqueeReady) {
+        if (container._favMarqueeTask === task) {
+          container._favMarqueeTask = null;
+          delete container.dataset.marqueeQueued;
+        }
+        continue;
+      }
+      categoryLoading += 1;
+      loadMarquee(container).finally(() => {
+        categoryLoading -= 1;
+        if (container._favMarqueeTask === task) {
+          container._favMarqueeTask = null;
+          delete container.dataset.marqueeQueued;
+        }
+        pumpCategoryQueue();
+      });
+    }
+  }
+
+  function initialize(container) {
+    if (container.dataset.marqueeReady || container.dataset.marqueeQueued || container._favMarqueeTask) return;
+    if (!container.dataset.categoryCarousel) return loadMarquee(container);
+    const task = { container, cancelled: false };
+    container._favMarqueeTask = task;
+    container.dataset.marqueeQueued = "true";
+    categoryQueue.push(task);
+    pumpCategoryQueue();
+  }
+
+  function destroy(container) {
+    container._favMarqueeGeneration = (container._favMarqueeGeneration || 0) + 1;
+    if (container._favMarqueeTask) container._favMarqueeTask.cancelled = true;
+    container._favMarqueeTask = null;
+    if (typeof container._favMarqueeCleanup === "function") container._favMarqueeCleanup();
+    container._favMarqueeCleanup = null;
+    delete container.dataset.marqueeReady;
+    delete container.dataset.marqueeQueued;
+  }
+
+  window.FAVMarquee = { initialize, destroy };
+
   function boot() {
+    // Category and featured carousels deliberately share this initialization path.
     document.querySelectorAll("[data-video-marquee]").forEach(initialize);
   }
+
+  document.addEventListener("fav:marquees-changed", boot);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot, { once: true });

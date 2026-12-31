@@ -552,28 +552,36 @@
   }
 }
 
-/* Reusable category rail. Desktop uses a narrow sidebar beside featured
-   category cards; the mobile drawer keeps the rail in a width-capped panel. */
+/* Reusable category rail. On desktop it is a sidebar whose height matches
+   the featured-category column, so the section never becomes a tall scroll
+   column with an empty gap beside it. Below 900px the compact shortcut bar
+   replaces both columns; the drawer keeps the rail in a width-capped panel. */
 .category-panel-layout {
   width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
 }
 
 .category-rail-desktop {
-  width: 208px;
-  flex: 0 0 208px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .category-rail-content {
   min-width: 0;
-  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Earlier card panel, displayed beside the current category rail. */
 .category-card-panel {
   min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .category-card-panel-heading {
@@ -618,6 +626,7 @@
 }
 
 .category-rail {
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -712,11 +721,18 @@
 }
 
 .category-rail-list {
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 240px;
   display: block;
-  max-height: calc(100dvh - 8rem);
   overflow-y: auto;
   padding-right: 4px;
+}
+
+/* Without a featured-card column nothing else sets the row height, so bound
+   the list instead of showing every category at once. */
+.category-panel-layout:not(:has(.category-rail-content)) .category-rail-list {
+  flex: 0 1 auto;
+  max-height: 400px;
 }
 
 .category-rail-list .category-rail-row {
@@ -789,6 +805,21 @@
 }
 
 .category-rail-count {
+  min-width: 30px;
+  margin-left: auto;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #29283a;
+  color: #aaa7b8;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Keep the standalone homepage's compatibility count class visually identical
+   to the reusable rail count used by the performers page. */
+.category-rail-row .category-picker-count {
   min-width: 30px;
   margin-left: auto;
   padding: 3px 6px;
@@ -1016,6 +1047,23 @@
 .category-rail-search-field button:focus-visible {
   outline: 2px solid #b69bd4;
   outline-offset: 2px;
+}
+
+/* Narrow desktop / tablet: the two-column panel no longer fits, so use the
+   compact shortcut bar (with the full list still in the drawer). */
+@media (max-width: 900px) {
+  .category-panel-layout {
+    display: block;
+  }
+
+  .category-rail-desktop,
+  .category-rail-content {
+    display: none;
+  }
+
+  .category-mobile {
+    display: block;
+  }
 }
 
 @media (max-width: 760px) {
