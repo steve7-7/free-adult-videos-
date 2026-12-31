@@ -99,6 +99,33 @@ describe("static pages in src/pages", () => {
       expect(html, `${file} missing static-page scope`).toContain('<body class="static-page">');
     }
   });
+
+  it("uses the homepage header on every standalone page", () => {
+    const headerPattern = /<header class="topbar">[\s\S]*?<\/header>/;
+    const homepage = fs.readFileSync(path.join(PAGES_DIR, "homepage.html"), "utf8");
+    const expectedHeader = homepage.match(headerPattern)?.[0];
+    expect(expectedHeader).toBeTruthy();
+
+    for (const file of pageFiles()) {
+      const html = fs.readFileSync(path.join(PAGES_DIR, file), "utf8");
+      expect(html.match(headerPattern)?.[0], `${file} has a different header`).toBe(expectedHeader);
+      expect(html).toContain('<link rel="stylesheet" href="/react-home.css">');
+      expect(html).toContain('<script src="/site-header.js" defer></script>');
+      expect(html).toContain('class="svg-sprite"');
+    }
+  });
+
+  it("exposes every requested catalogue sort in the shared header", () => {
+    const requestedPages = SORT_PAGES.filter(([slug]) => slug !== "most-popular");
+    const headerPattern = /<header class="topbar">[\s\S]*?<\/header>/;
+    for (const file of pageFiles()) {
+      const html = fs.readFileSync(path.join(PAGES_DIR, file), "utf8");
+      const header = html.match(headerPattern)?.[0] || "";
+      for (const [slug, label] of requestedPages) {
+        expect(header, `${file} is missing ${label}`).toContain(`<a href="/${slug}.html">${label}</a>`);
+      }
+    }
+  });
 });
 
 describe("catalogue sort pages in src/pages", () => {
@@ -180,14 +207,20 @@ describe("standalone homepage template", () => {
 
   it("keeps every prerender marker and uses the vanilla assets instead of the SPA shell", () => {
     for (const marker of [
-      "<!-- home-quick-categories -->", "<!-- /home-quick-categories -->",
+      "<!-- home-rail-categories -->", "<!-- /home-rail-categories -->",
+      "<!-- home-category-shortcuts -->", "<!-- /home-category-shortcuts -->",
+      "<!-- home-category-carousels -->", "<!-- /home-category-carousels -->",
       "<!-- home-picker-categories -->", "<!-- /home-picker-categories -->",
       "<!-- home-videos -->", "<!-- /home-videos -->",
       "<!-- home-marquee -->", "<!-- /home-marquee -->",
     ]) expect(html).toContain(marker);
     expect(html).toContain('<link rel="stylesheet" href="/homepage.css">');
     expect(html).toContain('<script src="/homepage.js" defer></script>');
+    expect(html.indexOf('<script src="/homepage.js"')).toBeLessThan(html.indexOf('<script src="/marquee.js"'));
     expect(html).toContain("data-homepage-data");
+    expect(html).not.toContain("category-featured-panel");
+    expect(html).not.toContain('id="quick-categories"');
+    expect(html).not.toContain("home-quick-categories");
     expect(html).not.toContain('<div id="root"></div>');
     expect(html).not.toContain("/src/main.jsx");
     expect(html).not.toContain("/assets/index-");
@@ -202,5 +235,20 @@ describe("standalone homepage template", () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('aria-live="polite"');
+  });
+
+  it("keeps retired home paths out of static page serving", () => {
+    const source = fs.readFileSync(
+      path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "vite.config.js"),
+      "utf8",
+    );
+    // The clean-URL and trailing-slash forms must not resolve to the standalone
+    // homepage. The explicit SPA rewrite also prevents Vite's own HTML fallback
+    // from turning /homepage back into /homepage.html during preview.
+    expect(source).toContain('return normalized === "/homepage";');
+    expect(source).toContain('if (!pathname.startsWith("/") || isRetiredHomePath(pathname)) return null;');
+    expect(source).toContain('req.url = "/index.html";');
+    expect(source).toContain('pathname === "/homepage.html"');
+    expect(source).not.toContain('["/homepage", "/homepage.html", "/homepage/"]');
   });
 });

@@ -5,6 +5,7 @@ import { JSDOM } from "jsdom";
 
 const template = fs.readFileSync(path.join(process.cwd(), "src", "pages", "homepage.html"), "utf8");
 const controller = fs.readFileSync(path.join(process.cwd(), "public", "homepage.js"), "utf8");
+const marquee = fs.readFileSync(path.join(process.cwd(), "public", "marquee.js"), "utf8");
 const sampleVideo = {
   id: "abcdefghijk",
   title: "Sample listing",
@@ -46,6 +47,7 @@ function boot({ url = "https://example.test/homepage.html", html = template, fet
   window.matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
   window.eval(controller);
+  window.eval(marquee);
   window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
   return { window, document: window.document, fetchMock };
 }
@@ -205,9 +207,103 @@ describe("standalone homepage controller", () => {
   it("includes the former React home regions and scoped design stylesheet", () => {
     for (const marker of [
       'class="topbar"', 'class="hero"', 'class="category-panel-layout"',
-      'class="featured-feed"', 'class="catalogue"', 'class="safety"',
+      'class="category-feed"', 'class="featured-feed"', 'class="catalogue"', 'class="safety"',
       'class="site-footer react-footer"', 'href="/react-home.css"',
     ]) expect(template).toContain(marker);
+    expect(template).not.toContain("category-featured-panel");
+    expect(template).not.toContain('id="quick-categories"');
+    expect(template).not.toContain("home-quick-categories");
+  });
+
+  it("renders a separate featured-style video carousel for each category", async () => {
+    const categories = [
+      { id: "popular", slug: "popular", name: "Popular", count: 20 },
+      { id: "homemade", slug: "homemade", name: "Homemade", count: 10 },
+    ];
+    const { window, document, fetchMock } = boot({
+      fetchImpl: async (request) => {
+        const parsed = new URL(request);
+        if (parsed.pathname.endsWith("/categories/")) return response({ categories });
+        if (parsed.pathname.endsWith("/video/search/")) {
+          const query = parsed.searchParams.get("query") || "all";
+          const id = query === "Homemade" ? "lmnopqrstuv" : "abcdefghijk";
+          return response({ videos: [{ ...sampleVideo, id, title: `${query} listing` }], total_pages: 1, total_count: 1 });
+        }
+        throw new Error(`Unexpected request: ${request}`);
+      },
+    });
+
+    await vi.waitFor(() => expect(document.querySelectorAll("#category-carousels .marquee-card")).toHaveLength(2));
+    const popular = document.querySelector("#category-carousels [data-category-carousel='popular']");
+    const homemade = document.querySelector("#category-carousels [data-category-carousel='homemade']");
+    expect(popular.querySelector("h2").textContent).toBe("Popular");
+    expect(homemade.querySelector("h2").textContent).toBe("Homemade");
+    expect(homemade.querySelector(".eyebrow").textContent).toBe("IN THIS FEED");
+    expect(homemade.querySelector(".marquee-card-link").getAttribute("href")).toBe("/watch/lmnopqrstuv/");
+    expect(homemade.querySelector(".marquee-card-body h3").textContent).toBe("Homemade listing");
+    expect(document.querySelector("#category-track")).toBeNull();
+
+    const requests = fetchMock.mock.calls.map(([request]) => new URL(request))
+      .filter((request) => request.pathname.endsWith("/video/search/"))
+      .map((request) => request.searchParams.get("query"));
+    expect(requests).toEqual(expect.arrayContaining(["Popular", "Homemade"]));
+
+    const track = homemade.querySelector(".video-marquee-track");
+    track.scrollBy = vi.fn();
+    homemade.querySelector('button[aria-label="Next Homemade videos"]').click();
+    expect(track.scrollBy).toHaveBeenCalled();
+    const pause = homemade.querySelector('button[aria-label="Pause Homemade video carousel"]');
+    pause.click();
+    expect(pause.getAttribute("aria-pressed")).toBe("true");
+    expect(pause.getAttribute("aria-label")).toBe("Resume Homemade video carousel");
+  });
+
+  it("loads category carousels through the shared queue without fallback request bursts", async () => {
+    const categories = Array.from({ length: 5 }, (_, index) => ({
+      slug: `category-${index}`, name: `Category ${index}`, count: 1,
+    }));
+    const categoryRequests = [];
+    let activeCategoryRequests = 0;
+    let maxActiveCategoryRequests = 0;
+    const { document } = boot({
+      fetchImpl: async (request) => {
+        const parsed = new URL(request);
+        if (parsed.pathname.endsWith("/categories/")) return response({ categories });
+        if (parsed.pathname.endsWith("/video/search/")) {
+          const query = parsed.searchParams.get("query") || "all";
+          if (query !== "all") {
+            categoryRequests.push(query);
+            activeCategoryRequests += 1;
+            maxActiveCategoryRequests = Math.max(maxActiveCategoryRequests, activeCategoryRequests);
+            await new Promise((resolve) => setTimeout(resolve, 5));
+            activeCategoryRequests -= 1;
+          }
+          return response({ videos: [{ ...sampleVideo, title: `${query} listing` }], total_pages: 1, total_count: 1 });
+        }
+        throw new Error(`Unexpected request: ${request}`);
+      },
+    });
+
+    await vi.waitFor(() => expect(document.querySelectorAll("#category-carousels .marquee-card")).toHaveLength(5));
+    expect(categoryRequests).toHaveLength(5);
+    expect(maxActiveCategoryRequests).toBeLessThanOrEqual(2);
+    for (const fallback of ["Popular", "Trending", "Recently Added", "Top Rated"]) {
+      expect(categoryRequests).not.toContain(fallback);
+    }
+  });
+
+  it("uses the performer-style grouped rail, shortcuts, and keyword toggle", async () => {
+    const { document } = boot();
+    await vi.waitFor(() => expect(document.getElementById("category-count").textContent).toBe("2"));
+    expect(document.querySelector(".category-panel-layout .category-rail-content")).toBeNull();
+    expect(document.querySelector(".category-featured-panel")).toBeNull();
+    expect(document.getElementById("quick-categories")).toBeNull();
+    expect(document.querySelector("#category-rail-list .category-rail-group-label")?.textContent).toBe("Featured");
+    expect(document.querySelector("#category-shortcuts a[data-category='Popular']")).toBeTruthy();
+    const toggle = document.querySelector("[data-category-toggle-all]");
+    toggle.click();
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(toggle.querySelector("span").textContent).toBe("Fewer keywords");
   });
 
   it("wires topbar search, duration controls, mobile navigation, rail filtering, and saved count", async () => {
@@ -227,7 +323,7 @@ describe("standalone homepage controller", () => {
 
     await vi.waitFor(() => expect(document.querySelector("#video-grid h3")?.textContent).toBe("all page 1"));
     await vi.waitFor(() => expect(document.getElementById("category-count").textContent).toBe("2"));
-    expect(document.querySelector("#quick-categories .category-card .category-label")).toBeTruthy();
+    expect(document.querySelector("#category-rail-list .category-rail-row .category-label")).toBeTruthy();
 
     const save = document.querySelector("#video-grid .save-btn");
     save.click();

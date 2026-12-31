@@ -1,0 +1,81 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Free Adult Videos",
+    "url": "https://freevideos.hyper.co.ke"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:freevideos.hyper.co.ke:docs:llms-txt",
+      "displayName": "Free Adult Videos agent guide",
+      "type": "text/plain",
+      "url": "https://freevideos.hyper.co.ke/llms.txt",
+      "description": "Plain-text orientation document for LLM crawlers and agents: the canonical URL of every page family, the catalogue sort pages with their ?sort= values, the provider API endpoints the site uses, and crawl notes such as the /saved/ noindex directive and the offline build fallback. Read this first to decide which other resource to fetch.",
+      "tags": ["llms.txt", "orientation", "documentation", "agent"],
+      "capabilities": ["orientation", "page-index", "crawl-guidance"],
+      "representativeQueries": [
+        "What pages does freevideos.hyper.co.ke have?",
+        "Which catalogue sort orders are available?",
+        "Where is the sitemap and the robots file?",
+        "What is noindex on this site?"
+      ]
+    },
+    {
+      "identifier": "urn:air:freevideos.hyper.co.ke:docs:sitemap",
+      "displayName": "Free Adult Videos sitemap",
+      "type": "application/xml",
+      "url": "https://freevideos.hyper.co.ke/sitemap.xml",
+      "description": "Canonical URL inventory: the standalone homepage, every info/legal and catalogue-sort page, the category directory, the performer directory and every generated category and watch page, each with its lastmod date and priority. Use it to enumerate the site without crawling links.",
+      "tags": ["sitemap", "url-index", "seo"],
+      "capabilities": ["url-inventory", "enumeration"],
+      "representativeQueries": [
+        "List every indexed URL on freevideos.hyper.co.ke",
+        "How many category pages does the site have?",
+        "Which pages changed most recently?"
+      ]
+    },
+    {
+      "identifier": "urn:air:freevideos.hyper.co.ke:catalogue:discovery",
+      "displayName": "Catalogue discovery interface",
+      "type": "text/html",
+      "url": "https://freevideos.hyper.co.ke/homepage.html",
+      "description": "The canonical discovery page. Accepts q (keyword), sort (latest, most-popular, top-rated, top-weekly, top-monthly, longest, shortest) and duration as query parameters, and exposes the featured-category panel, the category rail and the paginated listing grid. Results are rendered client-side from the provider API.",
+      "tags": ["catalogue", "search", "categories", "html"],
+      "capabilities": ["search", "sort", "category-browse", "pagination"],
+      "representativeQueries": [
+        "Search the catalogue for outdoor videos",
+        "Show the most popular listings",
+        "Find recently added videos",
+        "Browse the amateur category"
+      ]
+    },
+    {
+      "identifier": "urn:air:freevideos.hyper.co.ke:catalogue:category-directory",
+      "displayName": "Category directory",
+      "type": "text/html",
+      "url": "https://freevideos.hyper.co.ke/categories.html",
+      "description": "Searchable A-Z directory of every catalogue topic with its listing count, each linking to a generated /category/<slug>/ hub. Counts are prerendered at build time and refreshed live when the provider API is reachable.",
+      "tags": ["categories", "directory", "html"],
+      "capabilities": ["category-listing", "search"],
+      "representativeQueries": [
+        "List every category with its listing count",
+        "Open the amateur category hub",
+        "How many categories are there?"
+      ]
+    },
+    {
+      "identifier": "urn:air:freevideos.hyper.co.ke:catalogue:performer-directory",
+      "displayName": "Performer directory",
+      "type": "text/html",
+      "url": "https://freevideos.hyper.co.ke/performers.html",
+      "description": "Prerendered performer index plus the live app bundle. Each profile resolves at /profile.html?performer=<id-or-name> and shows the public listing and photo counts returned by the provider API.",
+      "tags": ["performers", "directory", "html"],
+      "capabilities": ["performer-listing", "profile-lookup"],
+      "representativeQueries": [
+        "List performer profiles",
+        "Open a performer's profile page",
+        "Which performers have the most listings?"
+      ]
+    }
+  ]
+}

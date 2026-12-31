@@ -15,10 +15,26 @@ const SITE_NAME = "Free Adult Videos";
 const HOME_PATH = "/homepage.html";
 const PERFORMERS_PATH = "/performers.html";
 const PERFORMERS_URL = `${SITE_BASE}${PERFORMERS_PATH}`;
+const CATALOGUE_LINKS = [
+  ["/recently-added.html", "Recently added"],
+  ["/top-rated.html", "Top rated"],
+  ["/trending-this-week.html", "Trending this week"],
+  ["/trending-this-month.html", "Trending this month"],
+  ["/longest.html", "Longest"],
+  ["/shortest.html", "Shortest"],
+];
+
+function isRetiredHomePath(pathname) {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return normalized === "/homepage";
+}
 
 function isHomePath(pathname) {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return normalized === "/" || normalized === "/index.html" || normalized === "/homepage" || normalized === HOME_PATH;
+  // /homepage.html is the only published home URL. The bare /homepage path is
+  // deliberately not treated as home, so it falls through to the not-found
+  // route instead of redirecting to a document that has no alias.
+  return normalized === "/" || normalized === "/index.html" || normalized === HOME_PATH;
 }
 
 function isPerformersPath(pathname) {
@@ -76,6 +92,9 @@ function routeFromPath() {
 }
 // Legacy hash links (#/video/<id>) -> real paths
 function legacyHashTarget() {
+  // A retired home path must stay on the not-found route even when it carries
+  // an old home hash; only the real legacy entry points may redirect home.
+  if (isRetiredHomePath(window.location.pathname || "")) return null;
   const hash = window.location.hash || "";
   const detail = hash.match(/^#\/video\/([A-Za-z0-9]{11})/);
   if (detail) return `/watch/${detail[1]}/`;
@@ -119,18 +138,49 @@ function VideoCard({ video, saved, onToggleSave }) {
 }
 
 function Header({ mobileMenu, setMobileMenu, query, setQuery, submitSearch, savedCount }) {
+  const catalogueMenuRef = useRef(null);
+  const closeMobileMenu = () => {
+    setMobileMenu(false);
+    catalogueMenuRef.current?.removeAttribute("open");
+  };
+
+  useEffect(() => {
+    const menu = catalogueMenuRef.current;
+    if (!menu) return;
+    const closeOutside = (event) => {
+      if (menu.open && !menu.contains(event.target)) menu.removeAttribute("open");
+    };
+    document.addEventListener("click", closeOutside);
+    return () => document.removeEventListener("click", closeOutside);
+  }, []);
+
   return <>
-    <div className="notice"><ShieldCheck size={14}/> Adults only · Browse responsibly · <a href="/about.html">Safety information</a></div>
+    <div className="notice"><ShieldCheck size={14} aria-hidden="true"/> Adults only · Browse responsibly · <a href="/about.html">Safety information</a></div>
     <header className="topbar">
       <a className="brand" href={HOME_PATH}><span className="brand-mark">FAV</span><span>FREE ADULT <span className="brand-accent">VIDEOS</span><small>VIDEO DISCOVERY</small></span></a>
-      <nav className={mobileMenu ? "nav open" : "nav"}>
-        <a href={HOME_PATH} onClick={() => setMobileMenu(false)}><Flame size={16}/> Discover</a>
-        <a href={PERFORMERS_PATH} onClick={() => setMobileMenu(false)}><Users size={15}/> Performers</a>
-        <a href="/categories.html" onClick={() => setMobileMenu(false)}><LayoutGrid size={15}/> Categories</a>
-        <a href="/saved/" onClick={() => setMobileMenu(false)}><Heart size={15}/> Saved ({savedCount})</a>
+      <nav className={mobileMenu ? "nav open" : "nav"} id="main-nav" aria-label="Main navigation">
+        <a href={HOME_PATH} onClick={closeMobileMenu}><Flame size={16} aria-hidden="true"/> Discover</a>
+        <a href={PERFORMERS_PATH} onClick={closeMobileMenu}><Users size={15} aria-hidden="true"/> Performers</a>
+        <a href="/categories.html" onClick={closeMobileMenu}><LayoutGrid size={15} aria-hidden="true"/> Categories</a>
+        <details ref={catalogueMenuRef} className="catalogue-menu" onKeyDown={(event) => {
+          if (event.key === "Escape" && event.currentTarget.open) {
+            event.preventDefault();
+            event.currentTarget.removeAttribute("open");
+            event.currentTarget.querySelector("summary")?.focus();
+          }
+        }}>
+          <summary>Browse <ChevronRight className="catalogue-menu-chevron" size={14} aria-hidden="true"/></summary>
+          <div className="catalogue-menu-links">
+            {CATALOGUE_LINKS.map(([href, label]) => <a key={href} href={href} onClick={closeMobileMenu}>{label}</a>)}
+          </div>
+        </details>
+        <a href="/saved/" onClick={closeMobileMenu}><Heart size={15} aria-hidden="true"/> Saved (<span id="saved-count">{savedCount}</span>)</a>
       </nav>
-      <form className="searchbar" onSubmit={submitSearch}><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search videos..." aria-label="Search videos"/><button type="submit">Search</button></form>
-      <button className="mobile-menu" onClick={() => setMobileMenu(v => !v)} aria-label="Toggle menu">{mobileMenu ? <X/> : <Menu/>}</button>
+      <form className="searchbar" id="topbar-search-form" action={HOME_PATH} method="get" role="search" onSubmit={submitSearch}><Search size={18} aria-hidden="true"/><input id="topbar-query" name="q" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search videos..." aria-label="Search videos"/><button type="submit">Search</button></form>
+      <button className="mobile-menu" id="mobile-menu" type="button" onClick={() => {
+        if (mobileMenu) catalogueMenuRef.current?.removeAttribute("open");
+        setMobileMenu(v => !v);
+      }} aria-label="Toggle menu" aria-expanded={mobileMenu} aria-controls="main-nav">{mobileMenu ? <X aria-hidden="true"/> : <Menu aria-hidden="true"/>}</button>
     </header>
   </>;
 }

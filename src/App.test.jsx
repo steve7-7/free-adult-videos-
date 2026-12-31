@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
 import { getCategories, getPerformers, getVideoById, searchVideos } from "./api";
@@ -173,6 +173,18 @@ describe("remaining SPA routes", () => {
     expect(document.querySelector('link[rel="canonical"]')).toBeNull();
   });
 
+  // /homepage.html is the only published home URL, so the bare path, the
+  // trailing-slash form and an old home hash must not redirect to it.
+  it.each(["/homepage", "/homepage/", "/homepage/#/"])("does not redirect the retired home alias %s", async (path) => {
+    sessionStorage.setItem("adult-confirmed", "yes");
+    const { replace } = stubLocation(path);
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.querySelector('meta[name="robots"]')?.content).toBe("noindex,follow");
+  });
+
   it("updates the route and canonical after a legacy hash redirect", async () => {
     sessionStorage.setItem("adult-confirmed", "yes");
     window.history.replaceState({}, "", "/#/performers");
@@ -208,13 +220,36 @@ describe("remaining SPA routes", () => {
     expect(pushState).not.toHaveBeenCalled();
     expect(window.location.pathname).toBe("/saved/");
   });
+
+  it("exposes the requested catalogue pages in the shared navigation", async () => {
+    sessionStorage.setItem("adult-confirmed", "yes");
+    window.history.replaceState({}, "", "/saved/");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Saved listings" });
+    const menu = document.querySelector("#main-nav details.catalogue-menu");
+    expect(menu).toBeTruthy();
+    expect(Array.from(menu.querySelectorAll("a")).map((link) => [link.getAttribute("href"), link.textContent])).toEqual([
+      ["/recently-added.html", "Recently added"],
+      ["/top-rated.html", "Top rated"],
+      ["/trending-this-week.html", "Trending this week"],
+      ["/trending-this-month.html", "Trending this month"],
+      ["/longest.html", "Longest"],
+      ["/shortest.html", "Shortest"],
+    ]);
+
+    menu.open = true;
+    fireEvent.keyDown(menu, { key: "Escape" });
+    expect(menu.open).toBe(false);
+    menu.open = true;
+    fireEvent.click(document.body);
+    expect(menu.open).toBe(false);
+  });
 });
 
 describe("standalone homepage navigation", () => {
   it.each([
     ["/", "/homepage.html"],
     ["/index.html#/", "/homepage.html"],
-    ["/homepage/", "/homepage.html"],
     ["/index.html?q=archive#/", "/homepage.html?q=archive"],
     ["/index.html#/?q=archive", "/homepage.html?q=archive"],
   ])("redirects %s to the standalone catalogue", async (url, target) => {
