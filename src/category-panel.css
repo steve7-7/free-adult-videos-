@@ -732,6 +732,7 @@
    the list instead of showing every category at once. */
 .category-panel-layout:not(:has(.category-rail-content)) .category-rail-list {
   flex: 0 1 auto;
+  min-height: 400px;
   max-height: 400px;
 }
 

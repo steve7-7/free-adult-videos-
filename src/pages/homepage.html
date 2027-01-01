@@ -30,8 +30,37 @@
 <meta name="twitter:description" content="Search and browse the Free Adult Videos external video catalogue. 18+ adults only.">
 <title>Free Adult Videos — Video Discovery</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Free Adult Videos","url":"https://freevideos.hyper.co.ke/homepage.html","description":"Search and browse the Free Adult Videos external video catalogue.","inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://freevideos.hyper.co.ke/homepage.html?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55L5ZM7C"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
+<link rel="preconnect" href="https://www.eporner.com" crossorigin>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+(function () {
+  var scheduled = false;
+  function loadTagManager() {
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtm.js?id=GTM-55L5ZM7C";
+    document.head.appendChild(script);
+  }
+  function scheduleTagManager() {
+    if (scheduled) return;
+    scheduled = true;
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(loadTagManager, { timeout: 3000 });
+    } else {
+      window.setTimeout(loadTagManager, 3000);
+    }
+  }
+  // Analytics is not part of the critical render path. Wait for the page load
+  // before scheduling it, while retaining the dataLayer initialization above.
+  if (document.readyState === "complete") {
+    scheduleTagManager();
+  } else {
+    window.addEventListener("load", scheduleTagManager, { once: true });
+  }
+}());
+</script>
 <link rel="stylesheet" href="/pages.css">
 <link rel="stylesheet" href="/homepage.css">
 <link rel="stylesheet" href="/react-home.css">
@@ -149,7 +178,7 @@
             <span id="picker-category-count" class="sr-only">0</span>
             <nav class="category-rail" aria-label="Categories">
               <div class="category-rail-search"><div class="category-rail-search-field"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="category-search" type="search" placeholder="Find a category" aria-label="Find a category"/></div><button id="category-rail-close" class="category-rail-close" type="button" aria-label="Close categories"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></button></div>
-              <div id="category-picker-grid" class="category-rail-list" aria-label="Category results">
+              <div id="category-picker-grid" class="category-rail-list" role="group" aria-label="Category results">
                 <!-- home-picker-categories -->
                 <a class="category-rail-row category-rail-all" href="/homepage.html" data-category="all" aria-label="Browse all videos"><span class="category-rail-all-icon" aria-hidden="true"><svg class="icon"><use href="#icon-grid"></use></svg></span><span class="category-rail-name">All videos</span></a>
                 <p class="category-rail-group-label">Featured</p>
@@ -174,7 +203,8 @@
     </section>
 
     <section class="category-feed" aria-label="Category video carousels">
-      <div id="category-carousels" class="category-carousels">
+      <div id="category-feed-placeholder" class="category-feed-placeholder" role="status"><span class="eyebrow">IN THIS FEED</span><p>Loading category videos…</p></div>
+      <div id="category-carousels" class="category-carousels" role="region" aria-label="Category video feeds" tabindex="0">
         <!-- home-category-carousels -->
         <div class="video-marquee category-video-marquee" data-video-marquee data-query="Popular" data-order="most-popular" data-title="Popular" data-eyebrow="IN THIS FEED" data-min-videos="1" data-category-carousel="popular" hidden></div>
         <div class="video-marquee category-video-marquee" data-video-marquee data-query="Trending" data-order="most-popular" data-title="Trending" data-eyebrow="IN THIS FEED" data-min-videos="1" data-category-carousel="trending" hidden></div>
@@ -184,7 +214,7 @@
       </div>
     </section>
 
-    <section id="keyword-rows" class="keyword-rows" aria-label="Keyword shortcuts" hidden>
+    <section id="keyword-rows" class="keyword-rows" aria-label="Keyword shortcuts">
       <div class="keyword-row" data-keyword-row><span class="keyword-row-label">Featured keywords</span><div class="keyword-row-links" data-keyword-links></div></div>
       <div class="keyword-row" data-keyword-row hidden><span class="keyword-row-label">More to explore</span><div class="keyword-row-links" data-keyword-links></div></div>
     </section>
@@ -203,7 +233,33 @@
       </div>
       <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
       <div id="homepage-error" class="error-panel" role="alert" hidden><div><p id="homepage-error-message"></p><p id="homepage-error-note" hidden>Your last loaded videos are still shown below.</p></div><button id="retry-search" type="button">Try again</button></div>
-      <div id="homepage-loading" class="loading-grid" aria-label="Loading videos" hidden><div class="skeleton"><div></div><span></span><span></span></div><div class="skeleton"><div></div><span></span><span></span></div><div class="skeleton"><div></div><span></span><span></span></div><div class="skeleton"><div></div><span></span><span></span></div><div class="skeleton"><div></div><span></span><span></span></div><div class="skeleton"><div></div><span></span><span></span></div><div class="skeleton"><div></div><span></span><span></span></div><div class="skeleton"><div></div><span></span><span></span></div></div>
+      <!-- Twenty-four slots match PAGE_SIZE and the real card structure. -->
+      <div id="homepage-loading" class="video-grid home-video-grid" role="group" aria-label="Loading videos" hidden>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+        <div class="video-card skeleton-card" aria-hidden="true"><div class="video-open"><div class="thumb-wrap skeleton-thumb"></div><div class="video-info"><h3></h3><div class="video-meta"></div></div></div></div>
+      </div>
       <div id="homepage-empty" class="empty-state" hidden><div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-film"></use></svg></div><h3>No matches this time</h3><p>Try another search phrase or browse the catalogue.</p><button id="reset-search" class="primary-btn" type="button">Show all listings</button></div>
       <p id="refresh-status" class="refresh-status" role="status" hidden><svg class="icon spin" aria-hidden="true"><use href="#icon-loader"></use></svg> Refreshing results — keeping the last loaded videos visible.</p>
       <div id="video-grid" class="video-grid home-video-grid" aria-live="polite">

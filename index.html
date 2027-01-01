@@ -7,14 +7,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111016" />
     <meta name="description" content="Browse a searchable adults-only video catalogue." />
-    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <!-- This is the SPA fallback, not a second home page. The standalone
+         homepage.html owns indexing; this alternate shell redirects home URLs. -->
+    <meta name="robots" content="noindex,follow" />
     <meta name="rating" content="adult" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="ard" href="/.well-known/ard.json">
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json">
-                <link rel="canonical" href="https://freevideos.hyper.co.ke/homepage.html" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Free Adult Videos" />
     <meta property="og:locale" content="en_US" />
@@ -45,7 +46,8 @@
     <script>
       // Send old home URLs to the standalone page, but leave legacy SPA hashes
       // for the React router (watch, performers and saved must keep working).
-      const homePath = window.location.pathname === "/" || window.location.pathname === "/index.html";
+      const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+      const homePath = pathname === "/" || pathname === "/index.html" || pathname === "/homepage";
       const legacySpaHash = /^#\/(video\/|performers|saved)/.test(window.location.hash);
       if (homePath && !legacySpaHash) {
         const homeHash = window.location.hash === "" || window.location.hash === "#" || window.location.hash === "#/" || window.location.hash.startsWith("#/?");
@@ -54,9 +56,14 @@
         window.location.replace("/homepage.html" + search + hash);
       }
     </script>
+    <!-- With JavaScript disabled, old home URLs still have a crawlable fallback.
+         Route-specific generated pages remove this marked fallback. -->
+    <noscript data-home-redirect><meta http-equiv="refresh" content="0; url=/homepage.html" /></noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <h1>Free Adult Videos</h1>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

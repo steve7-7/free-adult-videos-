@@ -16,7 +16,7 @@ function categoryForVideo(video, categories, activeQuery) {
   return { name: query && query !== "all" ? query : "Featured" };
 }
 
-function MarqueeCard({ video, categories, activeQuery }) {
+function MarqueeCard({ video, categories, activeQuery, priority = false }) {
   const [thumbFailed, setThumbFailed] = useState(false);
   const thumb = video.default_thumb?.src;
   const title = video.title || "Untitled listing";
@@ -33,7 +33,10 @@ function MarqueeCard({ video, categories, activeQuery }) {
             <img
               src={thumb}
               alt=""
-              loading="lazy"
+              width={640}
+              height={360}
+              loading={priority ? "eager" : "lazy"}
+              fetchpriority={priority ? "high" : "auto"}
               decoding="async"
               onError={() => setThumbFailed(true)}
             />
@@ -169,12 +172,13 @@ export default function VideoMarquee({
         aria-label={title === "Featured videos" ? "Featured video carousel" : `${title} carousel`}
         tabIndex={0}
       >
-        {videoList.map((video) => (
+        {videoList.map((video, index) => (
           <MarqueeCard
             key={video.id}
             video={video}
             categories={categoryList}
             activeQuery={activeQuery}
+            priority={title === "Featured videos" && index === 0}
           />
         ))}
       </div>

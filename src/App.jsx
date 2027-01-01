@@ -24,17 +24,11 @@ const CATALOGUE_LINKS = [
   ["/shortest.html", "Shortest"],
 ];
 
-function isRetiredHomePath(pathname) {
-  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return normalized === "/homepage";
-}
-
 function isHomePath(pathname) {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  // /homepage.html is the only published home URL. The bare /homepage path is
-  // deliberately not treated as home, so it falls through to the not-found
-  // route instead of redirecting to a document that has no alias.
-  return normalized === "/" || normalized === "/index.html" || normalized === HOME_PATH;
+  // Every home alias resolves to the one canonical standalone document. Legacy
+  // SPA hashes are handled before this route check so they keep working.
+  return normalized === "/" || normalized === "/index.html" || normalized === "/homepage" || normalized === HOME_PATH;
 }
 
 function isPerformersPath(pathname) {
@@ -92,9 +86,6 @@ function routeFromPath() {
 }
 // Legacy hash links (#/video/<id>) -> real paths
 function legacyHashTarget() {
-  // A retired home path must stay on the not-found route even when it carries
-  // an old home hash; only the real legacy entry points may redirect home.
-  if (isRetiredHomePath(window.location.pathname || "")) return null;
   const hash = window.location.hash || "";
   const detail = hash.match(/^#\/video\/([A-Za-z0-9]{11})/);
   if (detail) return `/watch/${detail[1]}/`;
@@ -125,7 +116,7 @@ function VideoCard({ video, saved, onToggleSave }) {
   return <article className="video-card">
     <a className="video-open" href={`/watch/${video.id}/`} aria-label={`Open details for ${video.title}`}>
       <div className="thumb-wrap">
-        {thumb && !thumbFailed ? <img src={thumb} alt="" loading="lazy" decoding="async" onError={()=>setThumbFailed(true)}/> : <div className="thumb-placeholder"><Play/></div>}
+        {thumb && !thumbFailed ? <img src={thumb} alt="" width={640} height={360} loading="lazy" decoding="async" onError={()=>setThumbFailed(true)}/> : <div className="thumb-placeholder"><Play/></div>}
         {video.quality?.hd&&<span className="quality-badge">{Number(video.quality.fps)>=60?"HD · 60 FPS":"HD"}</span>}
         <span className="duration">{video.length_min || "—"}</span><span className="play-overlay"><Play fill="currentColor" size={25}/></span>
       </div>

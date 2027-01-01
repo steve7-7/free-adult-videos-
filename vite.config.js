@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, transformWithEsbuild } from "vite";
 import react from "@vitejs/plugin-react";
 import catalogueHandler from "./api/catalogue.js";
 import fs from "node:fs";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PAGES_DIR = path.join(ROOT, "src", "pages");
 
-function isRetiredHomePath(pathname) {
+function isHomeAliasPath(pathname) {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   return normalized === "/homepage";
 }
@@ -19,10 +19,9 @@ function isRetiredHomePath(pathname) {
 //   - served in dev/preview (otherwise Vite's SPA fallback returns index.html)
 //   - copied verbatim to dist/ on build (otherwise they 404 in production)
 // The clean URL /<name> is accepted too and serves the same file, except for
-// the retired /homepage and /homepage/ paths; each canonical URL remains the
-// .html form.
+// /homepage and /homepage/, which redirect to the canonical .html home URL.
 function staticPageFile(pathname) {
-  if (!pathname.startsWith("/") || isRetiredHomePath(pathname)) return null;
+  if (!pathname.startsWith("/") || isHomeAliasPath(pathname)) return null;
   let name = pathname.slice(1).replace(/\/+$/, "");
   if (name.endsWith(".html")) name = name.slice(0, -".html".length);
   // Single path segment, word characters only — no traversal, no SPA routes
@@ -34,18 +33,21 @@ function staticPageFile(pathname) {
 function staticPagesMiddleware(req, res, next, distDir = null) {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   let pathname;
+  let search = "";
   try {
-    pathname = new URL(req.url, "http://localhost").pathname;
+    const requestUrl = new URL(req.url, "http://localhost");
+    pathname = requestUrl.pathname;
+    search = requestUrl.search;
   } catch {
     return next();
   }
-  // /homepage.html is the only home URL. Vite's HTML fallback otherwise
-  // rewrites /homepage to /homepage.html, so send these retired paths to the
-  // SPA shell explicitly; the browser URL stays unchanged and the router shows
-  // its not-found page instead of serving or redirecting to the home document.
-  if (isRetiredHomePath(pathname)) {
-    req.url = "/index.html";
-    return next();
+  // /homepage.html is the only indexable home URL. Resolve all other home
+  // aliases there; GitHub Pages uses the generated redirect documents instead.
+  if (isHomeAliasPath(pathname)) {
+    res.statusCode = 302;
+    res.setHeader("Location", `/homepage.html${search}`);
+    res.end();
+    return;
   }
   let file = staticPageFile(pathname);
   // homepage.html, performers.html, categories.html and profile.html are
@@ -83,7 +85,7 @@ function staticPagesPlugin() {
         staticPagesMiddleware(req, res, next, path.join(ROOT, "dist")),
       );
     },
-    closeBundle() {
+    async closeBundle() {
       // `vite build` output: copy src/pages/*.html -> dist/<name>.html.
       // Runs on every build (incl. Vercel/GitHub Pages), before
       // scripts/generate-seo.mjs writes the sitemap that lists these URLs.
@@ -102,6 +104,57 @@ function staticPagesPlugin() {
         fs.copyFileSync(path.join(ROOT, "src", "api.js"), path.join(apiModuleDir, "api.js"));
       } catch (error) {
         console.warn(`static-pages: could not copy src/pages to dist/ (${error.message})`);
+      }
+
+      // Vite copies public assets verbatim. Minify the copied JS/CSS so the
+      // standalone pages do not ship their readable source versions to browsers.
+      try {
+        for (const entry of fs.readdirSync(path.join(ROOT, "public"))) {
+          if (!/\.(?:js|css)$/.test(entry)) continue;
+          const output = path.join(outDir, entry);
+          if (!fs.existsSync(output)) continue;
+          let source = fs.readFileSync(output, "utf8");
+          if (entry === "pages.css") {
+            // Keep the import's original position and cascade, but avoid a
+            // second render-blocking request in the standalone production pages.
+            const carouselCss = fs.readFileSync(path.join(ROOT, "public", "video-marquee.css"), "utf8");
+            source = source.replace(/^@import\s+url\(["']?\/video-marquee\.css["']?\);/, carouselCss);
+          }
+          const result = await transformWithEsbuild(source, output, {
+            loader: entry.endsWith(".css") ? "css" : "js",
+            minify: true,
+            target: "es2020",
+          });
+          fs.writeFileSync(output, result.code);
+        }
+
+        // The standalone homepage has one critical CSS chain. Concatenate its
+        // existing stylesheets in their original order, preserving the cascade,
+        // and replace only those three links in the copied homepage document.
+        const homepagePath = path.join(outDir, "homepage.html");
+        const homepageHtml = fs.readFileSync(homepagePath, "utf8");
+        const stylesheetPattern = /<link\s+rel="stylesheet"\s+href="\/(pages|homepage|react-home)\.css"\s*>/g;
+        const stylesheets = [...homepageHtml.matchAll(stylesheetPattern)].map((match) => match[1]);
+        if (stylesheets.join(",") === "pages,homepage,react-home") {
+          const bundle = ["pages.css", "homepage.css", "react-home.css"]
+            .map((entry) => fs.readFileSync(path.join(outDir, entry), "utf8"))
+            .join("\n");
+          const result = await transformWithEsbuild(bundle, "homepage-bundle.css", {
+            loader: "css",
+            minify: true,
+            target: "es2020",
+          });
+          fs.writeFileSync(path.join(outDir, "homepage-bundle.css"), result.code);
+          let replaced = false;
+          const bundledHtml = homepageHtml.replace(stylesheetPattern, () => {
+            if (replaced) return "";
+            replaced = true;
+            return '<link rel="stylesheet" href="/homepage-bundle.css">';
+          });
+          fs.writeFileSync(homepagePath, bundledHtml);
+        }
+      } catch (error) {
+        console.warn(`static-pages: could not minify public assets (${error.message})`);
       }
     },
   };

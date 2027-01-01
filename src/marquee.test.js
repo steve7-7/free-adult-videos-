@@ -71,6 +71,42 @@ describe("standalone video marquee", () => {
     expect(request.searchParams.get("per_page")).toBe("12");
   });
 
+  it("defers category requests until the carousel section approaches the viewport", async () => {
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ videos }) });
+    document.body.innerHTML = '<section><div class="video-marquee" data-video-marquee data-category-carousel="Outdoor" data-query="Outdoor"></div></section>';
+    const container = document.querySelector("[data-video-marquee]");
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    let observerCallback;
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback) { observerCallback = callback; }
+      observe = observe;
+      disconnect = disconnect;
+    });
+
+    boot();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(container.dataset.marqueeQueued).not.toBe("true");
+    expect(observe).toHaveBeenCalledWith(container.parentElement);
+
+    observerCallback([{ isIntersecting: true }], { disconnect });
+
+    await waitFor(() => expect(container.querySelectorAll(".marquee-card")).toHaveLength(2));
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(disconnect).toHaveBeenCalledOnce();
+  });
+
+  it("loads category carousels without IntersectionObserver support", async () => {
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ videos }) });
+    document.body.innerHTML = '<section><div class="video-marquee" data-video-marquee data-category-carousel="Outdoor" data-query="Outdoor"></div></section>';
+    delete window.IntersectionObserver;
+
+    boot();
+
+    await waitFor(() => expect(document.querySelector("[data-video-marquee]").hidden).toBe(false));
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("uses instant navigation when reduced motion is requested", () => {
     const media = mediaMock(true);
     window.matchMedia.mockReturnValue(media);

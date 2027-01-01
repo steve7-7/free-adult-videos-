@@ -173,16 +173,15 @@ describe("remaining SPA routes", () => {
     expect(document.querySelector('link[rel="canonical"]')).toBeNull();
   });
 
-  // /homepage.html is the only published home URL, so the bare path, the
-  // trailing-slash form and an old home hash must not redirect to it.
-  it.each(["/homepage", "/homepage/", "/homepage/#/"])("does not redirect the retired home alias %s", async (path) => {
+  // /homepage.html is the only indexable home URL. Every known home alias
+  // resolves there, including an old home hash, without mounting a second home.
+  it.each(["/homepage", "/homepage/", "/homepage/#/"])("redirects the home alias %s", async (path) => {
     sessionStorage.setItem("adult-confirmed", "yes");
     const { replace } = stubLocation(path);
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeTruthy();
-    expect(replace).not.toHaveBeenCalled();
-    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
-    expect(document.querySelector('meta[name="robots"]')?.content).toBe("noindex,follow");
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/homepage.html"));
+    expect(screen.queryByRole("heading", { name: "Page not found" })).toBeNull();
+    expect(searchVideos).not.toHaveBeenCalled();
   });
 
   it("updates the route and canonical after a legacy hash redirect", async () => {
@@ -197,6 +196,14 @@ describe("remaining SPA routes", () => {
   it("resolves a legacy watch hash before treating index.html as home", async () => {
     sessionStorage.setItem("adult-confirmed", "yes");
     window.history.replaceState({}, "", "/index.html#/video/abcdefghijk");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Sample listing" });
+    expect(window.location.pathname).toBe("/watch/abcdefghijk/");
+  });
+
+  it("resolves a legacy watch hash before treating a home alias as home", async () => {
+    sessionStorage.setItem("adult-confirmed", "yes");
+    window.history.replaceState({}, "", "/homepage/#/video/abcdefghijk");
     render(<App />);
     await screen.findByRole("heading", { name: "Sample listing" });
     expect(window.location.pathname).toBe("/watch/abcdefghijk/");
