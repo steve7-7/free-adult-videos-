@@ -5,6 +5,7 @@
 //   /categories.html   — standalone category directory with build-time links
 //   /watch/<id>/       — detail page per unique listing (OG tags, JSON-LD VideoObject)
 //   /homepage.html     — canonical standalone home page with live vanilla-JS refresh
+//   /homepage/         — redirect-only compatibility alias for GitHub Pages
 //   /performers.html   — canonical prerendered public directory + live SPA bundle
 //   /profile.html      — standalone performer directory + ?performer= detail view
 //   /saved/            — noindex SPA shell for the personal browser-local page
@@ -185,7 +186,7 @@ ${content}
 const videoCard = (v) => {
   const thumb = v.default_thumb?.src || "";
   return `<a class="card" href="/watch/${esc(v.id)}/">
-  ${thumb ? `<img src="${esc(thumb)}" alt="${esc(v.title || "")}" loading="lazy">` : `<div class="body">No thumbnail</div>`}
+  ${thumb ? `<img src="${esc(thumb)}" alt="${esc(v.title || "")}" width="640" height="360" loading="lazy" decoding="async">` : `<div class="body">No thumbnail</div>`}
   <div class="body"><h2>${esc(v.title || "Untitled")}</h2><small>${compact(v.views)} views · <span class="pill">${esc(v.length_min || "—")}</span></small></div>
 </a>`;
 };
@@ -211,17 +212,19 @@ const sanitizeHomeVideo = (video) => {
 // The standalone homepage uses the same card structure as public/homepage.js.
 // Keeping a server-rendered version here makes the initial HTML useful to
 // crawlers and to visitors whose browser cannot refresh the provider API.
-const homeVideoCard = (video) => {
+const homeVideoCard = (video, index = -1) => {
   const id = String(video.id || "");
   const title = String(video.title || "Untitled listing");
   const thumb = safeHttpUrl(video.default_thumb?.src);
+  const loading = index === 0 ? "eager" : "lazy";
+  const priority = index === 0 ? ' fetchpriority="high"' : "";
   const quality = video.quality?.hd
     ? `<span class="quality-badge">${Number(video.quality.fps) >= 60 ? "HD · 60 FPS" : "HD"}</span>`
     : "";
   return `<article class="video-card" data-video-id="${esc(id)}">
 <a class="video-open" href="/watch/${encodeURIComponent(id)}/" aria-label="Open details for ${esc(title)}">
 <div class="thumb-wrap">
-${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async">` : `<div class="thumb-placeholder">${homeIcon("play")}</div>`}
+${thumb ? `<img src="${esc(thumb)}" alt="" width="640" height="360" loading="${loading}" decoding="async"${priority}>` : `<div class="thumb-placeholder">${homeIcon("play")}</div>`}
 ${quality}<span class="duration">${esc(video.length_min || "—")}</span><span class="play-overlay" aria-hidden="true">${homeIcon("play")}</span>
 </div>
 <div class="video-info"><h3 title="${esc(title)}">${esc(title)}</h3><div class="video-meta"><span>${homeIcon("eye")} ${compact(video.views)} views</span><span>${homeIcon("star")} ${esc(video.rate || "—")}</span></div></div>
@@ -375,6 +378,41 @@ const enhanceHomepageHtml = (source, { categories = [], videos = [], totalPages 
   return html.replace(dataPattern, (_, start, end) => `${start}${ld(homeData)}${end}`);
 };
 
+// GitHub Pages cannot emit an HTTP redirect from a static build. This small
+// document is served at /homepage/ and /homepage instead of publishing a second
+// copy of the home page. The script runs before the meta fallback and sends
+// legacy SPA hashes back through index.html; the meta tag also helps crawlers
+// that do not execute JavaScript. Do not add a canonical tag here: the redirect
+// is the consolidation signal, and the canonical page owns the canonical URL.
+function homeAliasRedirectHtml() {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting to the catalogue — Free Adult Videos</title>
+    <script>
+      (function () {
+        var hash = window.location.hash || "";
+        if (/^#\\/(video\\/|performers|saved)/.test(hash)) {
+          window.location.replace("/index.html" + window.location.search + hash);
+          return;
+        }
+        var isHomeHash = hash === "" || hash === "#" || hash === "#/" || hash.indexOf("#/?") === 0;
+        var search = hash.indexOf("#/?") === 0 ? hash.slice(2) : window.location.search;
+        var trailingHash = isHomeHash ? "" : hash;
+        window.location.replace("/homepage.html" + search + trailingHash);
+      }());
+    </script>
+    <meta http-equiv="refresh" content="0; url=/homepage.html" />
+  </head>
+  <body>
+    <p>This page has moved to <a href="/homepage.html">the video catalogue</a>.</p>
+  </body>
+</html>
+`;
+}
+
 // Build a route-specific version of the Vite SPA shell. The app bundle stays in
 // the page so the live route still works, while the initial HTML contains the
 // metadata and (for public routes) content crawlers need before JavaScript runs.
@@ -386,6 +424,9 @@ async function spaRouteHtml({ title, description, canonical = null, robots = "in
   replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(description)}" />`);
   replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/, `<meta name="robots" content="${esc(robots)}" />`);
+  // The root shell's no-JavaScript home fallback must not redirect generated
+  // route pages such as /saved/ or 404.html.
+  replace(/<noscript data-home-redirect>[\s\S]*?<\/noscript>/, "");
   replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(title)}" />`);
   replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(description)}" />`);
   replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${esc(title)}" />`);
@@ -408,8 +449,9 @@ async function spaRouteHtml({ title, description, canonical = null, robots = "in
   replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/, structuredData);
   // The static header makes the initial document useful without JavaScript.
   // React replaces this prerendered root on startup and renders the equivalent
-  // Header component for subsequent client-side route changes.
-  if (body) replace(/<div id="root"><\/div>/, `<div id="root"><div class="static-page">${sharedHeader}</div>${body}</div>`);
+  // Header component for subsequent client-side route changes. Replace the
+  // whole mount content so the root shell's static h1 is not duplicated.
+  if (body) replace(/<div id="root">[\s\S]*?<\/div>/, `<div id="root"><div class="static-page">${sharedHeader}</div>${body}</div>`);
   return html;
 }
 
@@ -669,14 +711,18 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
       categoriesResolved: providerAvailable && categories.length > 0,
     });
     await writeFile(homepagePath, homepageHtml);
-    // /homepage/ used to be published as a second copy of this document. It is
-    // gone: /homepage.html is the only home URL, so drop any alias left behind
-    // by an older build rather than letting it serve duplicate content.
-    await rm(path.join(DIST, "homepage"), { recursive: true, force: true });
     console.log(`SEO: enhanced standalone /homepage.html (${homeVideos.length} home listings, ${homeCategories.length} categories)`);
   } catch (err) {
     console.warn(`SEO: could not enhance homepage.html: ${err.message}; leaving the copied standalone template intact.`);
   }
+
+  // GitHub Pages serves this directory for both /homepage and /homepage/. Keep
+  // only a redirect document here, never a duplicate home-page template.
+  const homeAliasDir = path.join(DIST, "homepage");
+  await rm(homeAliasDir, { recursive: true, force: true });
+  await mkdir(homeAliasDir, { recursive: true });
+  await writeFile(path.join(homeAliasDir, "index.html"), homeAliasRedirectHtml());
+  console.log("SEO: wrote /homepage/ redirect to the canonical homepage.html");
 
   // 6) /performers.html — prerender the first public directory page into the
   // SPA shell. The app bundle remains in the HTML, so browsers get the live,
@@ -772,7 +818,7 @@ ${v.embed ? `<div class="player-frame"><iframe src="${esc(v.embed)}" title="${es
 
 // Export the pure prerender helpers for regression tests without starting the
 // network generator when this module is imported.
-export { enhanceHomepageHtml, replaceMarkedContent, shell, sharedHeader };
+export { enhanceHomepageHtml, homeAliasRedirectHtml, replaceMarkedContent, shell, sharedHeader };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {

@@ -47,7 +47,7 @@ small{color:var(--muted)}
 .duration{position:absolute;bottom:8px;right:8px;background:#09090dcc;color:#fff;padding:4px 6px;border-radius:4px;font-size:10px;font-weight:700}
 .play-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08070a55;color:white;opacity:0;transition:opacity .2s}
 .video-card:hover .play-overlay{opacity:1}
-.quality-badge{position:absolute;top:8px;left:8px;background:#ed527bdc;color:white;padding:4px 7px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.04em}
+.quality-badge{position:absolute;top:8px;left:8px;background:#c73662;color:#fff;padding:4px 7px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.04em}
 .video-info{padding:10px 2px}
 .video-info h3{font-size:12px;font-weight:600;line-height:1.45;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#e8e5ec}
 .video-meta{display:flex;gap:14px;color:#8e8996;font-size:10px}
@@ -197,6 +197,8 @@ small{color:var(--muted)}
       var img = document.createElement("img");
       img.src = video.default_thumb.src;
       img.alt = "";
+      img.width = 640;
+      img.height = 360;
       img.loading = "lazy";
       img.decoding = "async";
       img.addEventListener("error", function () { img.replaceWith(placeholder()); });

@@ -36,7 +36,7 @@
     return node;
   }
 
-  function makeCard(video, query) {
+  function makeCard(video, query, priority = false) {
     const title = video.title || "Untitled listing";
     const card = element("div", "marquee-card");
     const link = element("a", "marquee-card-link");
@@ -49,7 +49,10 @@
       const image = element("img");
       image.src = source;
       image.alt = "";
-      image.loading = "lazy";
+      image.width = 640;
+      image.height = 360;
+      image.loading = priority ? "eager" : "lazy";
+      image.setAttribute("fetchpriority", priority ? "high" : "auto");
       image.decoding = "async";
       image.addEventListener("error", () => image.replaceWith(placeholder()), { once: true });
       thumb.appendChild(image);
@@ -103,6 +106,19 @@
     return null;
   }
 
+  function setCategoryFeedPlaceholder(container, message) {
+    if (!container.dataset.categoryCarousel) return;
+    const placeholder = document.getElementById("category-feed-placeholder");
+    if (!placeholder) return;
+    const copy = placeholder.querySelector("p");
+    if (message) {
+      if (copy) copy.textContent = message;
+      placeholder.hidden = false;
+    } else {
+      placeholder.hidden = true;
+    }
+  }
+
   async function fetchVideos(query, order) {
     const params = new URLSearchParams({
       format: "json",
@@ -133,9 +149,11 @@
     const minimum = Math.max(1, Number(container.dataset.minVideos) || 2);
     if (list.length < minimum) {
       container.hidden = true;
+      setCategoryFeedPlaceholder(container, "No category videos are available.");
       return;
     }
 
+    setCategoryFeedPlaceholder(container, "");
     container.hidden = false;
     container.textContent = "";
     container.setAttribute("role", "region");
@@ -174,7 +192,7 @@
     track.setAttribute("aria-roledescription", "carousel");
     track.setAttribute("aria-label", isFeatured ? "Featured video carousel" : `${title} video carousel`);
     track.tabIndex = 0;
-    list.forEach((video) => track.appendChild(makeCard(video, query)));
+    list.forEach((video, index) => track.appendChild(makeCard(video, query, isFeatured && index === 0)));
     container.appendChild(track);
 
     const media = typeof window.matchMedia === "function"
@@ -183,10 +201,18 @@
     let userPaused = false;
     let interacting = false;
     let timer = null;
+    let viewportWidth = 0;
+    let scrollWidth = 0;
+    const measureTrack = () => {
+      viewportWidth = track.clientWidth;
+      scrollWidth = track.scrollWidth;
+    };
+    measureTrack();
+    window.addEventListener("resize", measureTrack, { passive: true });
     const isPaused = () => userPaused || interacting || Boolean(media && media.matches);
 
     function scrollTrack(direction) {
-      const amount = Math.max(track.clientWidth * 0.8, 280) * direction;
+      const amount = Math.max(viewportWidth * 0.8, 280) * direction;
       if (typeof track.scrollBy === "function") {
         track.scrollBy({ left: amount, behavior: media && media.matches ? "auto" : "smooth" });
       } else {
@@ -199,8 +225,8 @@
       timer = null;
       if (list.length < 2 || isPaused()) return;
       timer = window.setInterval(() => {
-        const amount = Math.max(track.clientWidth * 0.8, 280);
-        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+        const amount = Math.max(viewportWidth * 0.8, 280);
+        const atEnd = track.scrollLeft + viewportWidth >= scrollWidth - 8;
         if (atEnd) {
           if (typeof track.scrollTo === "function") track.scrollTo({ left: 0, behavior: "smooth" });
           else track.scrollLeft = 0;
@@ -237,6 +263,7 @@
     container._favMarqueeCleanup = () => {
       if (timer) window.clearInterval(timer);
       timer = null;
+      window.removeEventListener("resize", measureTrack);
       if (media && typeof media.removeEventListener === "function") {
         media.removeEventListener("change", onMediaChange);
       }
@@ -260,6 +287,7 @@
     } catch (error) {
       if (container._favMarqueeGeneration !== generation) return;
       container.hidden = true;
+      setCategoryFeedPlaceholder(container, "Category videos are unavailable. Try again later.");
       // Allow a later category refresh or retry to initialize this container.
       delete container.dataset.marqueeReady;
       console.warn("Video marquee could not load:", error.message);
@@ -295,14 +323,38 @@
     }
   }
 
-  function initialize(container) {
+  function queueCategory(container) {
     if (container.dataset.marqueeReady || container.dataset.marqueeQueued || container._favMarqueeTask) return;
-    if (!container.dataset.categoryCarousel) return loadMarquee(container);
     const task = { container, cancelled: false };
     container._favMarqueeTask = task;
     container.dataset.marqueeQueued = "true";
     categoryQueue.push(task);
     pumpCategoryQueue();
+  }
+
+  function initialize(container) {
+    if (container.dataset.marqueeReady || container.dataset.marqueeQueued || container._favMarqueeTask) return;
+    if (!container.dataset.categoryCarousel) return loadMarquee(container);
+
+    // Category carousels are below the primary feed. Wait until their visible
+    // parent approaches the viewport instead of fetching every category on
+    // initial load. The queue remains the immediate fallback for older browsers.
+    const parent = container.parentElement;
+    if (parent && typeof window.IntersectionObserver === "function" && parent.dataset.favMarqueeVisible !== "true") {
+      if (!parent._favMarqueeObserver) {
+        const observer = new window.IntersectionObserver((entries, currentObserver) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          parent.dataset.favMarqueeVisible = "true";
+          currentObserver.disconnect();
+          parent._favMarqueeObserver = null;
+          parent.querySelectorAll("[data-category-carousel]").forEach(queueCategory);
+        }, { rootMargin: "100px 0px" });
+        parent._favMarqueeObserver = observer;
+        observer.observe(parent);
+      }
+      return;
+    }
+    queueCategory(container);
   }
 
   function destroy(container) {

@@ -63,7 +63,9 @@
     mobileCategoryCount: byId("mobile-category-count"),
     shortcuts: byId("category-shortcuts"),
     railClose: byId("category-rail-close"),
-    categoryCarousels: byId("category-carousels")
+    categoryCarousels: byId("category-carousels"),
+    categoryFeedPlaceholder: byId("category-feed-placeholder"),
+    catalogue: byId("popular")
   };
 
   var state = {
@@ -367,6 +369,18 @@
     document.dispatchEvent(new CustomEvent("fav:marquees-changed"));
   }
 
+  function setCategoryFeedPlaceholder(message) {
+    var placeholder = els.categoryFeedPlaceholder;
+    if (!placeholder) return;
+    var copy = placeholder.querySelector("p");
+    if (message) {
+      if (copy) copy.textContent = message;
+      placeholder.hidden = false;
+    } else {
+      placeholder.hidden = true;
+    }
+  }
+
   function renderCategoryCarousels() {
     var container = els.categoryCarousels;
     if (!container) return;
@@ -375,6 +389,7 @@
       // category response arrives. The featured marquee loads independently.
       container.replaceChildren();
       container.hidden = true;
+      setCategoryFeedPlaceholder("Loading category videos…");
       return;
     }
     var categories = state.categories.filter(function (category) {
@@ -382,6 +397,8 @@
     });
     var signature = categoryCarouselSignature(categories);
     if (currentCategoryCarouselSignature(container) === signature && container.children.length) {
+      var hasVisibleCarousel = Array.from(container.children).some(function (carousel) { return !carousel.hidden; });
+      setCategoryFeedPlaceholder(hasVisibleCarousel ? "" : "Loading category videos…");
       notifyMarquees();
       return;
     }
@@ -405,6 +422,7 @@
       container.appendChild(carousel);
     });
     container.hidden = categories.length === 0;
+    setCategoryFeedPlaceholder(categories.length ? "Loading category videos…" : "No category videos are available.");
     notifyMarquees();
   }
 
@@ -449,7 +467,9 @@
       if (!seen.has(category.name.toLowerCase())) { seen.add(category.name.toLowerCase()); keywords.push(category.name); }
     });
     var rows = els.keywordRows.querySelectorAll("[data-keyword-row]");
-    els.keywordRows.hidden = keywords.length === 0;
+    // Keep the reserved keyword region in the layout even when a response has
+    // no keywords; hiding it would move every section below it.
+    els.keywordRows.hidden = false;
     rows.forEach(function (row, index) {
       var values = keywords.slice(index * 6, index * 6 + 6);
       var links = row.querySelector("[data-keyword-links]");
@@ -491,7 +511,7 @@
     } catch (error) { return ""; }
   }
 
-  function createCard(video) {
+  function createCard(video, index = -1) {
     var title = video.title || "Untitled listing";
     var card = element("article", "video-card");
     card.dataset.videoId = video.id;
@@ -504,7 +524,10 @@
       var image = element("img");
       image.src = source;
       image.alt = "";
-      image.loading = "lazy";
+      image.width = 640;
+      image.height = 360;
+      image.loading = index === 0 ? "eager" : "lazy";
+      image.setAttribute("fetchpriority", index === 0 ? "high" : "auto");
       image.decoding = "async";
       image.addEventListener("error", function () { image.replaceWith(placeholder()); }, { once: true });
       thumb.appendChild(image);
@@ -551,7 +574,7 @@
   function renderVideos(videos) {
     state.videos = validVideos(videos);
     grid.replaceChildren();
-    state.videos.forEach(function (video) { grid.appendChild(createCard(video)); });
+    state.videos.forEach(function (video, index) { grid.appendChild(createCard(video, index)); });
     grid.hidden = state.videos.length === 0;
     renderKeywordRows();
     markActiveCategory();
@@ -595,6 +618,17 @@
     markActiveCategory();
   }
 
+  function reserveResultsSpace() {
+    if (!els.loading || !grid) return;
+    var height = els.loading.getBoundingClientRect().height;
+    if (!height) return;
+    grid.style.minHeight = height + "px";
+    if (els.catalogue) {
+      var catalogueHeight = els.catalogue.getBoundingClientRect().height;
+      els.catalogue.style.minHeight = Math.max(catalogueHeight, parseFloat(els.catalogue.style.minHeight) || 0) + "px";
+    }
+  }
+
   function showLoading(hasVisibleVideos) {
     if (els.error) els.error.hidden = true;
     if (els.empty) els.empty.hidden = true;
@@ -604,8 +638,11 @@
       grid.hidden = false;
     } else {
       if (els.refresh) els.refresh.hidden = true;
-      if (els.loading) els.loading.hidden = false;
       grid.hidden = true;
+      if (els.loading) {
+        els.loading.hidden = false;
+        reserveResultsSpace();
+      }
     }
   }
 

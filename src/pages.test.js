@@ -47,6 +47,11 @@ describe("static pages in src/pages", () => {
     expect(html).toContain('id="retry-profile-categories"');
   });
 
+  it("gives category controls an explicit group role", () => {
+    const html = fs.readFileSync(path.join(PAGES_DIR, "categories.html"), "utf8");
+    expect(html).toContain('id="category-grid" class="category-grid" role="group" aria-label="Categories"');
+  });
+
   it("includes a searchable standalone categories directory", () => {
     const html = fs.readFileSync(path.join(PAGES_DIR, "categories.html"), "utf8");
     expect(html).toContain('<title>Categories | Free Adult Videos</title>');
@@ -226,6 +231,19 @@ describe("standalone homepage template", () => {
     expect(html).not.toContain("/assets/index-");
   });
 
+  it("defers GTM and keeps font loading local", () => {
+    expect(html).toContain('<link rel="preconnect" href="https://www.eporner.com" crossorigin>');
+    expect(html).toContain("requestIdleCallback(loadTagManager");
+    expect(html).toContain('window.addEventListener("load", scheduleTagManager');
+    expect(html).toContain('document.readyState === "complete"');
+    expect(html).not.toContain('<script async src="https://www.googletagmanager.com');
+    for (const file of ["src/styles.css", "public/react-home.css"]) {
+      const css = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+      expect(css).not.toContain("fonts.googleapis.com");
+      expect(css).toContain("ui-sans-serif");
+    }
+  });
+
   it("includes the catalogue controls and accessible dialog/state hooks", () => {
     for (const id of [
       "homepage-search-form", "homepage-query", "homepage-order", "open-category-picker",
@@ -237,18 +255,17 @@ describe("standalone homepage template", () => {
     expect(html).toContain('aria-live="polite"');
   });
 
-  it("keeps retired home paths out of static page serving", () => {
+  it("redirects clean and trailing-slash home aliases in preview", () => {
     const source = fs.readFileSync(
       path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "vite.config.js"),
       "utf8",
     );
-    // The clean-URL and trailing-slash forms must not resolve to the standalone
-    // homepage. The explicit SPA rewrite also prevents Vite's own HTML fallback
-    // from turning /homepage back into /homepage.html during preview.
+    // The clean-URL and trailing-slash forms must not serve a second home page.
+    // The middleware redirects them before Vite's HTML fallback can rewrite them.
     expect(source).toContain('return normalized === "/homepage";');
-    expect(source).toContain('if (!pathname.startsWith("/") || isRetiredHomePath(pathname)) return null;');
-    expect(source).toContain('req.url = "/index.html";');
+    expect(source).toContain('if (!pathname.startsWith("/") || isHomeAliasPath(pathname)) return null;');
+    expect(source).toContain('res.statusCode = 302;');
+    expect(source).toContain('res.setHeader("Location", `/homepage.html${search}`);');
     expect(source).toContain('pathname === "/homepage.html"');
-    expect(source).not.toContain('["/homepage", "/homepage.html", "/homepage/"]');
   });
 });

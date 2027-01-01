@@ -84,6 +84,23 @@ describe("standalone homepage prerendering", () => {
     expect(embedded.raw).not.toContain("</script>");
   });
 
+  it("adds thumbnail dimensions and prioritizes only the first home image", () => {
+    const html = enhanceHomepageHtml(template, {
+      ...input,
+      videos: [videos[0], { ...videos[1], default_thumb: { src: "https://example.test/second.jpg" } }],
+    });
+    const images = [...html.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
+    expect(images).toHaveLength(2);
+    for (const image of images) {
+      expect(image).toContain('width="640"');
+      expect(image).toContain('height="360"');
+    }
+    expect(images[0]).toContain('loading="eager"');
+    expect(images[0]).toContain('fetchpriority="high"');
+    expect(images[1]).toContain('loading="lazy"');
+    expect(images[1]).not.toContain('fetchpriority="high"');
+  });
+
   it("uses a placeholder instead of turning a missing thumbnail into a site URL", () => {
     const html = enhanceHomepageHtml(template, {
       categories: [], videos: [{ id: "abcdefghijk", title: "No thumbnail" }], totalPages: 1, totalCount: 1,
@@ -108,6 +125,27 @@ describe("standalone homepage prerendering", () => {
     expect(embeddedData(html).data.categoriesResolved).toBe(false);
     const featured = html.match(/<section class="featured-feed"[\s\S]*?<\/section>/)?.[0] || "";
     expect(featured).not.toContain("data-marquee-data");
+  });
+
+  it("renders every category feed while retaining the full category data and stable placeholders", () => {
+    const manyCategories = Array.from({ length: 83 }, (_, index) => ({
+      id: `category-${index}`,
+      slug: `category-${index}`,
+      name: `Category ${index + 1}`,
+      count: index + 1,
+    }));
+    const html = enhanceHomepageHtml(template, {
+      categories: manyCategories,
+      videos: [],
+      totalPages: 1,
+      totalCount: 0,
+    });
+
+    expect(html.match(/data-category-carousel=/g)).toHaveLength(83);
+    expect(embeddedData(html).data.categories).toHaveLength(83);
+    expect(html).toContain('id="category-feed-placeholder"');
+    expect(html.match(/class="video-card skeleton-card"/g)).toHaveLength(24);
+    expect(html).toContain('id="keyword-rows" class="keyword-rows"');
   });
 
   it("fails clearly instead of silently leaving stale prerendered content", () => {

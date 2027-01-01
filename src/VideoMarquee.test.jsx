@@ -71,4 +71,19 @@ describe("video marquee", () => {
     const { container } = render(<VideoMarquee videos={[videos[0]]} />);
     expect(container.firstChild).toBeNull();
   });
+
+  it("sizes thumbnails and prioritizes only the featured first image", () => {
+    const { container } = render(<VideoMarquee videos={videos} />);
+    const images = [...container.querySelectorAll("img")];
+    expect(images).toHaveLength(3);
+    for (const image of images) {
+      expect(image.getAttribute("width")).toBe("640");
+      expect(image.getAttribute("height")).toBe("360");
+      expect(image.getAttribute("decoding")).toBe("async");
+    }
+    expect(images[0].getAttribute("loading")).toBe("eager");
+    expect(images[0].getAttribute("fetchpriority")).toBe("high");
+    expect(images[1].getAttribute("loading")).toBe("lazy");
+    expect(images[1].getAttribute("fetchpriority")).not.toBe("high");
+  });
 });

@@ -85,6 +85,11 @@ describe("standalone homepage controller", () => {
 
     await vi.waitFor(() => expect(document.querySelectorAll("#video-grid .video-card")).toHaveLength(2));
     expect(document.querySelectorAll("#video-grid .thumb-placeholder")).toHaveLength(1);
+    const firstImage = document.querySelector("#video-grid img");
+    expect(firstImage.width).toBe(640);
+    expect(firstImage.height).toBe(360);
+    expect(firstImage.loading).toBe("eager");
+    expect(firstImage.getAttribute("fetchpriority")).toBe("high");
     expect(window.location.pathname).toBe("/homepage.html");
     expect(window.location.search).toBe("");
     const request = videoRequest(fetchMock);
@@ -258,7 +263,7 @@ describe("standalone homepage controller", () => {
     expect(pause.getAttribute("aria-label")).toBe("Resume Homemade video carousel");
   });
 
-  it("loads category carousels through the shared queue without fallback request bursts", async () => {
+  it("loads every category carousel through the shared queue without fallback request bursts", async () => {
     const categories = Array.from({ length: 5 }, (_, index) => ({
       slug: `category-${index}`, name: `Category ${index}`, count: 1,
     }));
@@ -285,7 +290,10 @@ describe("standalone homepage controller", () => {
     });
 
     await vi.waitFor(() => expect(document.querySelectorAll("#category-carousels .marquee-card")).toHaveLength(5));
+    expect(document.querySelectorAll("#category-carousels [data-category-carousel]")).toHaveLength(5);
+    expect(document.getElementById("category-feed-placeholder").hidden).toBe(true);
     expect(categoryRequests).toHaveLength(5);
+    expect(categoryRequests).toContain("Category 4");
     expect(maxActiveCategoryRequests).toBeLessThanOrEqual(2);
     for (const fallback of ["Popular", "Trending", "Recently Added", "Top Rated"]) {
       expect(categoryRequests).not.toContain(fallback);
