@@ -22,7 +22,7 @@ describe("homepage canonicalization", () => {
 
   it("removes the alternate root shell's conflicting canonical signal", () => {
     expect(rootShell).not.toContain('rel="canonical"');
-    expect(rootShell).toContain('<meta name="robots" content="noindex,follow" />');
+    expect(rootShell).toContain('<meta name="robots" content="index,follow" />');
     expect(rootShell).toContain('data-home-redirect');
     expect(rootShell).toContain('pathname === "/homepage"');
   });
